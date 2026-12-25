@@ -2,6 +2,10 @@
 
 Paani Alert is a full-stack water-issue and tanker-request system for Karachi. It combines a React map interface with an Express REST API, MongoDB storage, Cloudinary photo uploads, and optional Gemini AI triage.
 
+## Live Link
+
+[https://client-01skddm.vercel.app/](https://client-01skddm.vercel.app/)
+
 ## What the project does
 
 - Shows community-reported water leaks and flooded streets on an interactive map.
