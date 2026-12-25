@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" fill="none">
+  <defs>
+    <clipPath id="drop-clip">
+      <path d="M100 18 C72 58 34 94 34 128 A66 66 0 0 0 166 128 C166 94 128 58 100 18 Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- Soft translucent layered water waves inside the bottom of the droplet -->
+  <g clip-path="url(#drop-clip)">
+    <path d="M22 142 C48 124 72 130 98 144 C122 156 146 136 178 142 L178 202 L22 202 Z" fill="#8ccad4" fill-opacity="0.72"/>
+    <path d="M22 154 C52 164 80 140 112 146 C138 151 156 140 178 152 L178 202 L22 202 Z" fill="#5fb0c2" fill-opacity="0.78"/>
+  </g>
+
+  <!-- Outer teardrop outline (open slightly on upper-right for signal waves) -->
+  <path
+    d="M153 160 A66 66 0 1 1 100 20 C114 40 128 60 139 78"
+    stroke="#1d6f80"
+    stroke-width="10.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M153 160 C142 174 122 184 100 184 C78 184 58 174 47 160"
+    stroke="#1d6f80"
+    stroke-width="10.5"
+    stroke-linecap="round"
+  />
+
+  <!-- Inner map pin silhouette -->
+  <path
+    d="M100 94 A28 28 0 0 0 72 122 C72 140 89 160 100 176 C109 163 121 148 126 134"
+    stroke="#1d6f80"
+    stroke-width="9.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+
+  <!-- Pin inner teal ring arc -->
+  <path
+    d="M100 109 A13 13 0 1 0 109 131"
+    stroke="#1d6f80"
+    stroke-width="8.5"
+    stroke-linecap="round"
+  />
+
+  <!-- Concentric alert signal arcs (amber, warm orange, coral red) -->
+  <path
+    d="M108 106 A20 20 0 0 1 122 122"
+    stroke="#e9a93f"
+    stroke-width="8.5"
+    stroke-linecap="butt"
+  />
+  <path
+    d="M113 89 A38 38 0 0 1 142 128"
+    stroke="#e58749"
+    stroke-width="9.5"
+    stroke-linecap="butt"
+  />
+  <path
+    d="M119 72 A56 56 0 0 1 162 135"
+    stroke="#dc5f5c"
+    stroke-width="10"
+    stroke-linecap="butt"
+  />
+</svg>

@@ -1,0 +1,55 @@
+/* Design tokens — Paani Alert minimal civic-tech palette */
+:root {
+  --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-body: 'DM Sans', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+
+  /* Surfaces */
+  --bg: #f4f8f8;
+  --surface: #ffffff;
+  --surface-glass: rgba(255, 255, 255, 0.92);
+  --surface-muted: #f2f6f6;
+  --surface-tint: #ebf4f4;
+
+  /* Text */
+  --ink: #142f36;
+  --ink-secondary: #4e666c;
+  --muted: #76888d;
+  --muted-light: #97a6aa;
+
+  /* Brand & semantic status */
+  --brand: #1f7a8c;
+  --brand-hover: #176473;
+  --brand-soft: #e7f3f5;
+  --brand-border: #cde3e6;
+
+  --status-new: #d96467;
+  --status-new-bg: #fdf0f0;
+  --status-new-border: #f5d3d4;
+
+  --status-progress: #dfa23d;
+  --status-progress-bg: #fef6e8;
+  --status-progress-border: #f4dfb6;
+
+  --status-fixed: #3f9872;
+  --status-fixed-bg: #ecf7f1;
+  --status-fixed-border: #cbe8d9;
+
+  --ai-blue: #3b6fd4;
+  --ai-blue-bg: #eef3fd;
+  --ai-blue-border: #d5e1fa;
+
+  /* Borders & shadows */
+  --line: #e2eaea;
+  --line-subtle: #edf2f2;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+
+  --shadow-sm: 0 2px 10px rgba(20, 47, 54, 0.06);
+  --shadow-md: 0 8px 24px rgba(20, 47, 54, 0.09);
+  --shadow-lg: 0 18px 46px rgba(17, 42, 48, 0.16);
+
+  /* Layout metrics */
+  --header-height: 68px;
+}
