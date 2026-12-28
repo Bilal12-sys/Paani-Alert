@@ -1,4 +1,4 @@
-import logoImg from '../assets/logo.svg'
+import logoImg from '../assets/flonix-logo-nobg.png'
 
 export default function LoadingScreen() {
   return (

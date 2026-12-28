@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 import { FiArrowUpRight, FiDroplet, FiMap, FiRadio, FiZap } from 'react-icons/fi'
 import { Link } from 'react-router-dom'
-import logoImg from '../assets/logo.svg'
+import logoImg from '../assets/flonix-logo-nobg.png'
 import { usePageMotion } from '../hooks/usePageMotion'
 import './AboutPage.css'
 

@@ -1,10 +1,12 @@
 import { useRef, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import { FiCheck, FiTruck } from 'react-icons/fi'
 import { toast } from 'sonner'
 import TankerQueueTable from '../components/TankerQueueTable'
 import TankerStatusCard from '../components/TankerStatusCard'
 import PlaceSearchField from '../components/PlaceSearchField'
 import { useAppData } from '../context/AppDataContext'
+import { useAuth } from '../context/AuthContext'
 import { usePageMotion } from '../hooks/usePageMotion'
 import type { TankerRequest, TankerSize } from '../types'
 
@@ -24,10 +26,12 @@ export default function QueuePage() {
     pendingTankerCount,
     dispatchedTankerCount,
   } = useAppData()
+  const { user, isAuthenticated, isAdmin } = useAuth()
+  const navigate = useNavigate()
 
   usePageMotion(pageRef)
 
-  const [name, setName] = useState('')
+  const [name, setName] = useState(user?.name || '')
   const [area, setArea] = useState('Karachi, Pakistan')
   const [address, setAddress] = useState('')
   const [size, setSize] = useState<TankerSize>(2000)
@@ -39,6 +43,11 @@ export default function QueuePage() {
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault()
+    if (!isAuthenticated) {
+      toast.info('Please sign in to request a water tanker.')
+      navigate('/auth', { state: { from: '/queue' } })
+      return
+    }
     if (!name.trim() || !address.trim()) {
       toast.error('Please enter your name and delivery address.')
       return
@@ -74,15 +83,15 @@ export default function QueuePage() {
     <main ref={pageRef} className="page-container">
       <div className="two-col-layout even">
         <div className="stack-col" data-animate>
-          <header className="page-header" style={{ marginBlockEnd: 6 }}>
-            <span className="page-eyebrow">Municipal Dispatch</span>
-            <h1>Request a Water Tanker</h1>
-            <p>
-              Request a water delivery for your area and track your live spot in the queue.
-            </p>
-          </header>
-
           <form className="surface-card form-stack" onSubmit={handleSubmit}>
+            {!isAuthenticated && (
+              <div className="auth-prompt-banner">
+                Sign in to claim a spot in the tanker queue.{' '}
+                <Link to="/auth" state={{ from: '/queue' }}>
+                  Sign in / Sign up
+                </Link>
+              </div>
+            )}
             <label className="field-label">
               Full Name
               <input
@@ -163,7 +172,6 @@ export default function QueuePage() {
 
         <div className="stack-col" data-animate>
           <header className="page-header" style={{ marginBlockEnd: 6 }}>
-            <span className="page-eyebrow">Real-Time Tracking</span>
             <h2 style={{ margin: '12px 0 8px', fontSize: 'clamp(26px, 3.6vw, 38px)', fontWeight: 800, letterSpacing: '-0.04em', lineHeight: 1.1 }}>Live Tanker Queue</h2>
             <p>Transparent delivery ordering across local Karachi dispatch hubs.</p>
           </header>
@@ -188,6 +196,7 @@ export default function QueuePage() {
           <TankerQueueTable
             items={tankerQueue}
             userTankerId={userTankerId}
+            canManage={isAdmin}
             onCycleStatus={handleCycleStatus}
           />
         </div>

@@ -70,6 +70,16 @@ const reportSchema = new mongoose.Schema(
             enum: ["gemini", "fallback"],
             default: "fallback",
         },
+        reporterId: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "User",
+            default: null,
+        },
+        reporterName: {
+            type: String,
+            trim: true,
+            default: "",
+        },
         createdAt: {
             type: Date,
             default: Date.now,

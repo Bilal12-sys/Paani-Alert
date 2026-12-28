@@ -1,10 +1,11 @@
 import { useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { FiCheck, FiDroplet, FiHome, FiUploadCloud } from 'react-icons/fi'
 import { toast } from 'sonner'
 import LocationPickerMap from '../components/LocationPickerMap'
 import PlaceSearchField from '../components/PlaceSearchField'
 import { useAppData } from '../context/AppDataContext'
+import { useAuth } from '../context/AuthContext'
 import { KARACHI_AREAS } from '../data/areas'
 import { usePageMotion } from '../hooks/usePageMotion'
 import { reverseGeocode } from '../services/geocoding'
@@ -15,6 +16,7 @@ export default function ReportPage() {
   const fileInputRef = useRef<HTMLInputElement>(null)
   const navigate = useNavigate()
   const { addReport } = useAppData()
+  const { isAuthenticated } = useAuth()
 
   usePageMotion(pageRef)
 
@@ -88,6 +90,15 @@ export default function ReportPage() {
 
   const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault()
+    if (!isAuthenticated) {
+      toast.info('Please sign in to submit a report.')
+      navigate('/auth', { state: { from: '/report' } })
+      return
+    }
+    if (!photoFile) {
+      toast.error('Please add a photo of the problem.')
+      return
+    }
     setIsSubmitting(true)
 
     try {
@@ -113,15 +124,20 @@ export default function ReportPage() {
 
   return (
     <main ref={pageRef} className="page-container">
-      <header className="page-header" data-animate>
-        <span className="page-eyebrow">Live Community Intake</span>
-        <h1>Report a Water Leak or Flooded Street</h1>
-        <p>
-          Share a water issue with your community. Choose a place, move the pin, and add the details.
-        </p>
-      </header>
-
-      <form className="surface-card form-stack report-form" onSubmit={handleSubmit} data-animate>
+      <form
+        className="surface-card form-stack report-form"
+        onSubmit={handleSubmit}
+        data-animate
+        style={{ inlineSize: '100%', maxInlineSize: '100%' }}
+      >
+          {!isAuthenticated && (
+            <div className="auth-prompt-banner">
+              Sign in before submitting a report.{' '}
+              <Link to="/auth" state={{ from: '/report' }}>
+                Sign in / Sign up
+              </Link>
+            </div>
+          )}
           <div>
             <h2 className="card-section-title">Issue Type</h2>
             <div className="option-grid-2">

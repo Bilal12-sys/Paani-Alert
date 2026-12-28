@@ -1,5 +1,5 @@
-import { analyzeReportUrgency } from "../services/geminiUrgency.js";
-import { normalizeReportType } from "../helper/validation.helper.js";
+import { analyzeReportUrgency } from "../../services/ai/geminiUrgency.js";
+import { normalizeReportType } from "../../helper/validation.helper.js";
 
 /**
  * POST /api/ai/analyze

@@ -1,5 +1,16 @@
 export type ReportStatus = 'New' | 'In progress' | 'Fixed'
 
+export type UserRole = 'citizen' | 'admin'
+
+export interface User {
+  id: string
+  name: string
+  email: string
+  role: UserRole
+  phone?: string
+  avatarUrl?: string
+}
+
 export type IssueType = 'Water leak' | 'Flooded street'
 
 export type SeverityLevel = 'Critical' | 'High' | 'Medium' | 'Low' | 'Pending Review' | 'Resolved'
@@ -35,6 +46,8 @@ export interface Report {
   lat: number
   lng: number
   description: string
+  reporterId?: string | null
+  reporterName?: string
 }
 
 export interface NewReportInput {
@@ -58,6 +71,7 @@ export interface TankerRequest {
   requestedAt: string
   queuePosition: number | null
   isCurrentUser?: boolean
+  userId?: string | null
 }
 
 export interface NewTankerInput {

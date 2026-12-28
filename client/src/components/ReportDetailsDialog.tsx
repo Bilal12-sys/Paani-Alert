@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { FiClock, FiMapPin, FiTruck, FiX } from 'react-icons/fi'
+import { useAuth } from '../context/AuthContext'
 import { getNextReportStatus } from '../data/reports'
 import type { Report } from '../types'
 import StatusBadge from './StatusBadge'
@@ -18,6 +19,7 @@ export default function ReportDetailsDialog({
 }: ReportDetailsDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const navigate = useNavigate()
+  const { user, isAdmin } = useAuth()
 
   useEffect(() => {
     const dialog = dialogRef.current
@@ -31,6 +33,12 @@ export default function ReportDetailsDialog({
   }, [report])
 
   const nextStatus = report ? getNextReportStatus(report.status) : 'In progress'
+  const isReporter = Boolean(user && report?.reporterId && report.reporterId === user.id)
+  const canUpdate = report
+    ? report.status === 'Fixed'
+      ? isAdmin || isReporter
+      : isAdmin
+    : false
 
   return (
     <dialog
@@ -79,7 +87,7 @@ export default function ReportDetailsDialog({
             className={`urgency-banner ${report.severity.toLowerCase()}`}
             style={{ marginBlock: 0 }}
           >
-            <div className="urgency-score">{report.urgencyScore}/10</div>
+            <div className="urgency-score">{report.aiVerified ? report.urgencyScore + '/10' : '—'}</div>
             <div className="urgency-meta">
               <strong>{report.severity} Priority</strong>
               <span>{report.description || report.type}</span>
@@ -123,13 +131,15 @@ export default function ReportDetailsDialog({
               <FiTruck aria-hidden="true" />
               Request Tanker
             </button>
-            <button
-              type="button"
-              className="btn-primary"
-              onClick={() => onUpdateStatus(report)}
-            >
-              Mark as {nextStatus}
-            </button>
+            {canUpdate && (
+              <button
+                type="button"
+                className="btn-primary"
+                onClick={() => onUpdateStatus(report)}
+              >
+                {report.status === 'Fixed' ? 'Still broken (reopen)' : `Mark as ${nextStatus}`}
+              </button>
+            )}
           </div>
         </div>
       )}

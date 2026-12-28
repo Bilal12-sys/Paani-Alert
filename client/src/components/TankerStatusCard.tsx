@@ -56,7 +56,9 @@ export default function TankerStatusCard({ request, position }: TankerStatusCard
             <span className="step-icon">
               {isQueued ? <FiCheck size={11} aria-hidden="true" /> : '•'}
             </span>
-            {position > 0 ? `Verified & Queued · Position #${position}` : 'Verified & Queued'}
+            {position > 0
+              ? `You are number ${position} in your ${request.area} queue`
+              : 'Verified & Queued'}
           </li>
           <li className={isDispatched ? 'done' : 'active'}>
             <span className="step-icon">

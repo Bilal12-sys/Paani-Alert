@@ -43,6 +43,17 @@ export function normalizeTankerStatus(value) {
     return lower;
 }
 
+const SAFE_IMAGE_URL_REGEX =
+    /^(https?:\/\/[^\s"'<>]+|data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+)$/i;
+
+const safeImageUrl = Joi.string()
+    .max(4000000)
+    .allow("")
+    .pattern(SAFE_IMAGE_URL_REGEX)
+    .messages({
+        "string.pattern.base": "Image URL must be an http(s) URL or a valid base64 PNG/JPG/WebP/GIF image.",
+    });
+
 export const createReportSchema = Joi.object({
     title: Joi.string().trim().min(3).max(160).required(),
     type: Joi.string().valid(...REPORT_TYPES).required(),
@@ -50,7 +61,7 @@ export const createReportSchema = Joi.object({
     description: Joi.string().trim().max(1000).allow("").default(""),
     lat: Joi.number().min(-90).max(90).default(KARACHI_DEFAULT_CENTER.lat),
     lng: Joi.number().min(-180).max(180).default(KARACHI_DEFAULT_CENTER.lng),
-    photoUrl: Joi.string().allow("").default(""),
+    photoUrl: safeImageUrl.default(""),
 });
 
 export const updateReportStatusSchema = Joi.object({
@@ -66,4 +77,26 @@ export const createTankerSchema = Joi.object({
 
 export const updateTankerStatusSchema = Joi.object({
     status: Joi.string().valid(...TANKER_STATUSES).required(),
+});
+
+export const registerSchema = Joi.object({
+    name: Joi.string().trim().min(2).max(100).required(),
+    email: Joi.string().trim().email().required(),
+    password: Joi.string().min(6).max(128).required(),
+    confirmPassword: Joi.string().valid(Joi.ref("password")).required().messages({
+        "any.only": "Passwords do not match.",
+    }),
+    phone: Joi.string().trim().max(30).allow("").default(""),
+    avatarUrl: safeImageUrl.default(""),
+});
+
+export const updateProfileSchema = Joi.object({
+    name: Joi.string().trim().min(2).max(100).optional(),
+    phone: Joi.string().trim().max(30).allow("").optional(),
+    avatarUrl: safeImageUrl.optional(),
+});
+
+export const loginSchema = Joi.object({
+    email: Joi.string().trim().email().required(),
+    password: Joi.string().min(1).required(),
 });

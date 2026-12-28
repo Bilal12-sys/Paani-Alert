@@ -1,0 +1,629 @@
+/* ==========================================================================
+   Flonix Auth Page — Real 3D Frosted Glass, Sculpted Pins & Volumetric Water
+   Fits cleanly inside every viewport (100dvh, zero scroll).
+   ========================================================================== */
+
+.flonix-auth {
+  position: relative;
+  inline-size: 100%;
+  block-size: 100dvh;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  perspective: 1200px;
+  background:
+    radial-gradient(ellipse 72% 52% at 50% 18%, #ffffff 0%, #f5fbfd 54%, #e2f1f6 100%);
+  font-family: var(--font-body);
+  color: var(--ink);
+}
+
+/* ---------- 3D Beveled Crystal Diamond Grid Canvas ---------- */
+.crystal-grid-canvas {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* ---------- Cropped Logo Frame (compensates for transparent PNG padding) ---------- */
+.cropped-flonix-logo {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+  transform: scale(1.78);
+  pointer-events: none;
+}
+
+/* ---------- Top-Left Brand Mark ---------- */
+.flonix-corner-brand {
+  position: absolute;
+  inset-block-start: clamp(18px, 3vh, 30px);
+  inset-inline-start: clamp(20px, 3.6vw, 48px);
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.corner-logo-frame {
+  inline-size: clamp(26px, 2.2vw, 32px);
+  block-size: clamp(26px, 2.2vw, 32px);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  flex-shrink: 0;
+  filter: drop-shadow(0 4px 8px rgba(24, 98, 122, 0.24));
+}
+
+.corner-brand-name {
+  font-family: var(--font-display);
+  font-size: clamp(18px, 1.5vw, 22px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: #132c33;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+/* ---------- Centered 3D Frosted Glass Card ---------- */
+.auth-stage {
+  position: relative;
+  z-index: 10;
+  inline-size: 100%;
+  display: grid;
+  place-items: center;
+  padding-inline: 16px;
+  margin-block-end: clamp(64px, 12vh, 118px);
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+
+.auth-card {
+  position: relative;
+  pointer-events: auto;
+  inline-size: min(444px, 100%);
+  min-block-size: min(515px, calc(100dvh - 180px));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(30px, 4.4vh, 44px) clamp(28px, 3.6vw, 42px) clamp(26px, 3.8vh, 36px);
+  border-radius: 28px;
+  transform-style: preserve-3d;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.97) 0%,
+    rgba(251, 254, 255, 0.93) 68%,
+    rgba(228, 247, 252, 0.88) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.98);
+  box-shadow:
+    /* Deep atmospheric contact shadow */
+    0 46px 90px -22px rgba(14, 72, 92, 0.34),
+    /* Mid elevation shadow */
+    0 20px 42px -14px rgba(18, 86, 108, 0.2),
+    /* Tight grounding edge shadow */
+    0 5px 14px -2px rgba(18, 64, 78, 0.1),
+    /* Bottom 3D glass thickness bevel */
+    0 6px 0 -2px rgba(210, 236, 244, 0.68),
+    /* Bright top studio specular edge */
+    inset 0 2px 0 rgba(255, 255, 255, 1),
+    /* Soft aquatic bottom glow inside glass */
+    inset 0 -3px 10px rgba(96, 192, 214, 0.24);
+  backdrop-filter: blur(22px) saturate(1.18);
+  -webkit-backdrop-filter: blur(22px) saturate(1.18);
+  text-align: center;
+  will-change: transform;
+}
+
+.auth-logo-frame {
+  inline-size: clamp(58px, 7.6vh, 76px);
+  block-size: clamp(58px, 7.6vh, 76px);
+  display: grid;
+  place-items: center;
+  margin: 0 auto clamp(6px, 1vh, 10px);
+  overflow: hidden;
+  transform: translateZ(26px);
+  filter:
+    drop-shadow(0 14px 16px rgba(20, 102, 126, 0.24))
+    drop-shadow(0 4px 5px rgba(20, 102, 126, 0.16));
+}
+
+.auth-card-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(27px, 3.5vh, 34px);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.06;
+  color: #132c33;
+  transform: translateZ(20px);
+  text-shadow: 0 2px 4px rgba(18, 56, 68, 0.08);
+}
+
+.auth-tagline {
+  margin: 6px 0 clamp(18px, 2.8vh, 26px);
+  font-size: clamp(12.5px, 1.5vh, 14px);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  transform: translateZ(16px);
+}
+
+.tagline-report { color: #d95f62; }
+.tagline-track { color: #de8a3e; }
+.tagline-fix { color: #399677; }
+
+/* ---------- Soft Light Segmented Tabs ---------- */
+.auth-tabs {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 4px;
+  margin-block-end: clamp(18px, 2.8vh, 26px);
+  border-radius: 12px;
+  background: #edf3f5;
+  box-shadow: inset 0 1px 2px rgba(18, 56, 68, 0.06);
+  transform: translateZ(14px);
+}
+
+.auth-tab-pill {
+  position: absolute;
+  inset-block: 4px;
+  inset-inline-start: 4px;
+  inline-size: calc(50% - 4px);
+  border-radius: 9px;
+  background: #ffffff;
+  box-shadow: 0 2px 6px rgba(18, 58, 70, 0.09);
+  pointer-events: none;
+}
+
+.auth-tab-btn {
+  position: relative;
+  z-index: 1;
+  border: 0;
+  background: transparent;
+  padding: clamp(7px, 1.15vh, 9px) 10px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #6b8288;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.auth-tab-btn.active {
+  color: #132c33;
+  font-weight: 700;
+}
+
+/* ---------- Sculpted 3D Form Fields ---------- */
+.auth-form {
+  text-align: left;
+  transform: translateZ(14px);
+}
+
+.auth-fields {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(13px, 2vh, 18px);
+}
+
+.auth-fields.is-signup {
+  gap: clamp(10px, 1.45vh, 13px);
+}
+
+.auth-password-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.auth-signup-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.auth-avatar-picker {
+  inline-size: 40px;
+  block-size: 40px;
+  border-radius: 50%;
+  border: 1.5px dashed #b7ced4;
+  background: #f5fbfc;
+  color: #4f7b86;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  cursor: pointer;
+  flex: none;
+  transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.14s ease;
+}
+
+.auth-avatar-picker:hover {
+  border-color: #24859b;
+  background: #e7f4f7;
+  transform: scale(1.05);
+}
+
+.auth-avatar-picker img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.auth-optional {
+  font-style: normal;
+  font-weight: 500;
+  color: #7c9298;
+}
+
+.auth-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.auth-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #1c3a42;
+}
+
+.auth-input-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.auth-input-icon {
+  position: absolute;
+  inset-inline-start: 14px;
+  color: #7c9298;
+  font-size: 15px;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.auth-input-box input {
+  inline-size: 100%;
+  padding: clamp(10.5px, 1.5vh, 12.5px) 40px clamp(10.5px, 1.5vh, 12.5px) 42px;
+  border-radius: 999px;
+  border: 1px solid #d7e2e6;
+  background: rgba(255, 255, 255, 0.96);
+  font-size: 13.5px;
+  color: #132c33;
+  outline: none;
+  box-shadow: 0 2px 6px rgba(18, 58, 70, 0.045);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.auth-password-grid .auth-input-box input {
+  padding-inline-end: 30px;
+  font-size: 12.5px;
+}
+
+.auth-input-box input::placeholder {
+  color: #8fa3a9;
+}
+
+.auth-input-box input:focus {
+  border-color: #2c8ea3;
+  background: #ffffff;
+  box-shadow:
+    0 0 0 3px rgba(44, 142, 163, 0.12),
+    0 4px 10px rgba(24, 96, 118, 0.08);
+}
+
+.auth-eye-btn {
+  position: absolute;
+  inset-inline-end: 8px;
+  display: grid;
+  place-items: center;
+  inline-size: 28px;
+  block-size: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #6f868c;
+  cursor: pointer;
+  transition: color 0.18s ease, background 0.18s ease;
+}
+
+.auth-eye-btn:hover {
+  color: #133842;
+  background: #ecf4f6;
+}
+
+.auth-meta-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-block-start: -4px;
+}
+
+.auth-forgot-link {
+  border: 0;
+  background: none;
+  padding: 2px 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: #1e7a8e;
+  cursor: pointer;
+}
+
+.auth-forgot-link:hover {
+  text-decoration: underline;
+}
+
+/* ---------- Light Soft Pill Submit Button ---------- */
+.auth-submit-btn {
+  inline-size: 100%;
+  margin-block-start: clamp(12px, 1.8vh, 18px);
+  padding: clamp(10.5px, 1.45vh, 12.5px) 18px;
+  border: 0;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: linear-gradient(135deg, #27889d 0%, #1e7386 100%);
+  color: #ffffff;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 14px -4px rgba(24, 102, 120, 0.28);
+  transition: transform 0.16s ease, box-shadow 0.18s ease, filter 0.18s ease;
+}
+
+.auth-submit-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 9px 18px -5px rgba(24, 102, 120, 0.34);
+  filter: brightness(1.05);
+}
+
+.auth-submit-btn:hover:not(:disabled) svg {
+  transform: translateX(3px);
+}
+
+.auth-submit-btn svg {
+  transition: transform 0.2s ease;
+}
+
+.auth-submit-btn:active:not(:disabled) {
+  transform: translateY(0);
+  box-shadow: 0 4px 10px -4px rgba(24, 102, 120, 0.24);
+  filter: brightness(0.97);
+}
+
+.auth-submit-btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+/* ---------- Footer Switch ---------- */
+.auth-footer-switch {
+  margin: clamp(12px, 1.8vh, 16px) 0 0;
+  font-size: 12.5px;
+  color: #5b737a;
+  transform: translateZ(12px);
+}
+
+.auth-switch-link {
+  border: 0;
+  background: none;
+  padding: 0;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #1e7a8e;
+  cursor: pointer;
+}
+
+.auth-switch-link:hover {
+  text-decoration: underline;
+}
+
+/* ---------- Volumetric 3D Ocean Wave Canvas ---------- */
+.water-wave-canvas {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline: 0;
+  inline-size: 100%;
+  block-size: clamp(200px, 36vh, 320px);
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* ---------- Sculpted 3D Floating Location Pins ---------- */
+.water-pins-layer {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline: 0;
+  block-size: clamp(220px, 39vh, 350px);
+  z-index: 3;
+  pointer-events: none;
+}
+
+.water-pin {
+  position: absolute;
+  border: 0;
+  padding: 0;
+  background: none;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  pointer-events: auto;
+  will-change: transform;
+}
+
+.pin-body-wrap {
+  position: relative;
+  z-index: 4;
+  display: block;
+  inline-size: 100%;
+  transform-origin: bottom center;
+  filter:
+    drop-shadow(0 18px 20px rgba(10, 56, 72, 0.38))
+    drop-shadow(0 5px 7px rgba(10, 56, 72, 0.24));
+}
+
+/* Soft grounded ambient contact shadow right beneath each pin tip */
+.pin-contact-shadow {
+  position: absolute;
+  inset-block-end: -3px;
+  inline-size: 72%;
+  block-size: 14%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(8, 48, 62, 0.56) 0%, rgba(8, 48, 62, 0) 74%);
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Inverted water surface reflection */
+.pin-reflection {
+  position: absolute;
+  inset-block-start: 88%;
+  inline-size: 92%;
+  transform: scaleY(-0.56);
+  transform-origin: top center;
+  opacity: 0.3;
+  filter: blur(2px);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.pin-svg {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+/* Real double-contrast ripple rings (bright crest + soft shadow edge) */
+.pin-ripple,
+.pin-splash-ring {
+  position: absolute;
+  inset-block-end: -7px;
+  inline-size: 150%;
+  block-size: 28%;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.8);
+  box-shadow: 0 2px 6px rgba(12, 62, 78, 0.28);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.pin-splash-ring {
+  opacity: 0;
+  border-color: rgba(255, 255, 255, 0.96);
+}
+
+/* Click splash water droplets */
+.pin-drop {
+  position: absolute;
+  inset-block-end: 6px;
+  inline-size: 7px;
+  block-size: 7px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #ffffff 0%, #c6f3fc 65%, #5dc2da 100%);
+  box-shadow: 0 2px 6px rgba(16, 78, 98, 0.28);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* Balanced mockup pin placements */
+.pin-red-left {
+  inset-inline-start: 26%;
+  inset-block-end: 47%;
+  inline-size: clamp(38px, 4vw, 56px);
+}
+
+.pin-green-left {
+  inset-inline-start: 16.5%;
+  inset-block-end: 21%;
+  inline-size: clamp(46px, 5vw, 68px);
+}
+
+.pin-orange-left {
+  inset-inline-start: 35%;
+  inset-block-end: 9%;
+  inline-size: clamp(38px, 4vw, 54px);
+}
+
+.pin-red-right {
+  inset-inline-end: 26.5%;
+  inset-block-end: 48%;
+  inline-size: clamp(34px, 3.6vw, 48px);
+}
+
+.pin-orange-right {
+  inset-inline-end: 13.5%;
+  inset-block-end: 22%;
+  inline-size: clamp(42px, 4.4vw, 60px);
+}
+
+.pin-green-right {
+  inset-inline-end: 26%;
+  inset-block-end: 6%;
+  inline-size: clamp(48px, 5.5vw, 76px);
+}
+
+/* ---------- Responsive Fit (Zero Scroll Everywhere) ---------- */
+@media (max-width: 960px) {
+  .pin-red-left { inset-inline-start: 10%; }
+  .pin-green-left { inset-inline-start: 4%; }
+  .pin-orange-left { inset-inline-start: 22%; }
+  .pin-red-right { inset-inline-end: 10%; }
+  .pin-orange-right { inset-inline-end: 4%; }
+  .pin-green-right { inset-inline-end: 18%; }
+}
+
+@media (max-width: 560px) {
+  .auth-stage {
+    margin-block-end: clamp(56px, 11vh, 96px);
+  }
+
+  .auth-card {
+    inline-size: 100%;
+    min-block-size: auto;
+    padding: 24px 20px 22px;
+    border-radius: 24px;
+  }
+
+  .auth-password-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .pin-orange-left,
+  .pin-red-right {
+    display: none;
+  }
+
+  .pin-red-left { inset-inline-start: 6%; inset-block-end: 40%; }
+  .pin-green-left { inset-inline-start: 14%; inset-block-end: 14%; }
+  .pin-orange-right { inset-inline-end: 7%; inset-block-end: 30%; }
+  .pin-green-right { inset-inline-end: 16%; inset-block-end: 10%; }
+}
+
+@media (max-height: 700px) {
+  .auth-stage {
+    margin-block-end: 36px;
+  }
+
+  .auth-logo-frame {
+    inline-size: 46px;
+    block-size: 46px;
+  }
+
+  .auth-card {
+    min-block-size: auto;
+    padding: 18px 24px 16px;
+  }
+
+  .water-wave-canvas {
+    block-size: 145px;
+  }
+
+  .water-pins-layer {
+    block-size: 165px;
+  }
+}

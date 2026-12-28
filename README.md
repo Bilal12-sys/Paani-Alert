@@ -1,182 +1,156 @@
-# Paani Alert
+<div align="center">
 
-Paani Alert is a full-stack water-issue and tanker-request system for Karachi. It combines a React map interface with an Express REST API, MongoDB storage, Cloudinary photo uploads, and optional Gemini AI triage.
+# 💧 Flonix - Paani Alert System
 
-## Live Link
+**Real-time civic water-issue reporting, AI urgency triage, and transparent tanker queue management for Karachi.**
 
-[https://client-01skddm.vercel.app/](https://client-01skddm.vercel.app/)
+*Built for **CodeStorm · Hack Day Karachi (Major League Hacking)** — Task 1 of 6: Water and Rain*
 
-## What the project does
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-client--01skddm.vercel.app-1f7a8c?style=for-the-badge&logo=vercel&logoColor=white)](https://client-01skddm.vercel.app/)
+[![Server Tests](https://img.shields.io/badge/Server%20Tests-12%2F12%20Passing-3f9872?style=for-the-badge&logo=node.js&logoColor=white)](#verification--testing)
+[![Client Tests](https://img.shields.io/badge/Client%20Tests-4%2F4%20Passing-3f9872?style=for-the-badge&logo=vitest&logoColor=white)](#verification--testing)
+[![Security](https://img.shields.io/badge/Security-Hardened%20API-142f36?style=for-the-badge&logo=shield&logoColor=white)](#security--hardening)
 
-- Shows community-reported water leaks and flooded streets on an interactive map.
-- Allows users to submit a report with a location, issue type, description, and photo.
-- Uses Gemini Vision, when configured, to classify report urgency and recommend an action.
-- Falls back to manual-review values when Gemini or Cloudinary is unavailable.
-- Lets users request a 1,000, 2,000, or 3,000-gallon water tanker.
-- Calculates tanker queue positions dynamically and tracks `Queued -> Dispatched -> Delivered`.
-- Allows report statuses to move through `New -> In progress -> Fixed`.
+<br />
 
-## How it works
+[🌐 **Open Live App**](https://client-01skddm.vercel.app/) · [🏗️ **Architecture**](#system-architecture) · [📡 **API Reference**](#api-endpoints) · [🔒 **Security**](#security--hardening) · [🚀 **Quick Start**](#local-setup)
 
-```text
-Browser
-  |
-  | React 19 + React Router
-  v
-AppDataContext
-  |
-  | fetch / JSON or multipart-form-data
-  v
-Express REST API
-  |             |              |
-  v             v              v
-MongoDB      Cloudinary     Gemini API
-report and   photo storage  AI urgency triage
-tanker data
+</div>
+
+---
+
+## 🚨 The Problem
+
+In Karachi, burst pipes and flooded streets often go unreported until traffic halts and neighborhoods are submerged. Residents waiting for emergency water tankers rarely know where they stand in line, and municipal teams lack a prioritized, visual command center to triage urgent cases first.
+
+## ✨ The Solution
+
+**Paani Alert (Flonix)** connects citizens and response teams through one fast, responsive platform:
+
+| Challenge Requirement | Delivered in Paani Alert |
+| --- | --- |
+| **1. Report leak / flooded street with photo & location** | Drag-and-drop map pin, Photon geocoded place search, browser geolocation, and Cloudinary image uploads (with magic-byte validation & fallback). |
+| **2. Live map showing New, In Progress & Fixed** | Interactive Leaflet map with color-coded teardrop pins, layer switcher (Light / Street / Satellite), expandable filter dock, and compact mobile cards. |
+| **3. Request a water tanker & track queue position** | 1,000 / 2,000 / 3,000 gal requests with dynamic per-area FIFO queue positions (`#1`, `#2`, ...) and live `Queued → Dispatched → Delivered` progress bars. |
+| **Bonus: Gemini reads photo & rates urgency** | **Gemini Vision AI triage** returns a `1–10` urgency score, severity level, reasoning, and recommended action — backed by prompt-injection delimiters and a safe fallback. |
+
+### Beyond the Brief
+- 📊 **Animated Admin Command Center (`/dashboard`)** — 4 KPI sparkline cards with 3D pointer tilt & odometer count-up, expandable Report Queue table, animated `All | Critical | Pending` filter pills, tanker dispatch progress bars, and an interactive Resolution Progress donut chart powered by **GSAP + ScrollTrigger**.
+- 📱 **Mobile-First Experience** — Full-bleed map starting directly with Search + Profile Avatar, collapsible vertical `All Reports` filter dock, compact dismissible detail cards, and a floating **white frosted bottom navbar** with role-aware tabs (`Map · Dashboard · Report` for Admin, `Report · Live Map · Tanker` for Citizen).
+- ✉️ **Theme-Matched Nodemailer Emails** — Automated branded HTML/text emails for report filed, status updates (`In Progress` / `Fixed` / `Rejected`), tanker confirmations & dispatch alerts, instant admin alerts, and a **one-click Monthly Admin Summary Digest**.
+- 🔐 **Role-Based Auth & Hardened API** — JWT authentication, bcrypt hashing, sliding-window rate limiting, PII address masking, magic-byte upload checks, strict CORS allowlist, and zero-error TypeScript builds.
+
+---
+
+## 🏗️ System Architecture
+
+```mermaid
+flowchart LR
+    A["React 19 + TypeScript\n(Vite · Leaflet · GSAP)"] -->|REST + JWT| B["Express 5 API\n(Rate Limiter · Helmet · CORS)"]
+    B --> C["MongoDB + Mongoose\nReports · Tankers · Users · Stats"]
+    B --> D["Cloudinary\nImage Storage"]
+    B --> E["Gemini Vision API\n1–10 Urgency Triage"]
+    B --> F["Nodemailer (SMTP)\nCitizen & Admin Emails"]
+    A --> G["Photon / OSM\nGeocoding & Map Tiles"]
 ```
 
-1. The React app loads reports and tanker requests through the AppDataContext.
-2. The user submits a report or tanker request.
-3. The Express API validates the request.
-4. Report photos are uploaded to Cloudinary or stored as a base64 data URI if Cloudinary is not configured.
-5. Gemini analyzes the report description and photo. If it cannot run, the server creates a safe `Pending Review` fallback.
-6. MongoDB stores the result.
-7. The React app refreshes its data and displays it on the map or tanker queue.
+---
 
-Location search uses the Photon Komoot API, and map tiles are provided through Leaflet/OpenStreetMap and additional configured map layers. No location search API key is stored in the project.
-
-## Project structure
+## 📁 Project Structure
 
 ```text
 Pani Alert/
-|-- README.md
-|-- client/                         React + TypeScript frontend
-|   |-- src/
-|   |   |-- App.tsx                 Route shell and global providers
-|   |   |-- main.tsx                React/Vite entry point
-|   |   |-- context/
-|   |   |   `-- AppDataContext.tsx Shared API state and mutations
-|   |   |-- components/             Map, report, queue, header, and UI components
-|   |   |-- pages/
-|   |   |   |-- LiveMapPage.tsx     Main map dashboard
-|   |   |   |-- ReportPage.tsx      Community report form
-|   |   |   |-- QueuePage.tsx       Tanker request and queue page
-|   |   |   `-- AboutPage.tsx       Project information
-|   |   |-- services/
-|   |   |   |-- api.ts              REST API calls and server-to-client mapping
-|   |   |   |-- geocoding.ts        Photon place search and reverse geocoding
-|   |   |   `-- geminiTriage.ts     Frontend AI integration helper
-|   |   |-- data/                   Static areas and demo definitions
-|   |   |-- hooks/                  Shared page animation hook
-|   |   |-- styles/                 CSS design system and page styles
-|   |   `-- types.ts                Frontend TypeScript models
-|   |-- .env.example
-|   `-- package.json
-|
-`-- server/                         Express + MongoDB backend
-    |-- app.js                      Express middleware and route registration
-    |-- server.js                   Database startup and HTTP listener
-    |-- configs/
-    |   |-- MongoDB.js              MongoDB connection
-    |   `-- Cloudinary.js           Cloudinary connection and image upload
-    |-- controllers/                Request handlers
-    |-- routes/                     REST route definitions
-    |-- models/
-    |   |-- Report.js               Report Mongoose schema
-    |   `-- TankerRequest.js       Tanker Mongoose schema
-    |-- services/geminiUrgency.js  Gemini Vision and fallback triage
-    |-- helper/validation.helper.js Joi validation and value normalization
-    |-- middlewares/               Image upload and error handling
-    |-- test/server.test.js         Node API tests
-    |-- .env.example
-    `-- package.json
+├── client/                              # React 19 + Vite + TypeScript frontend
+│   └── src/
+│       ├── components/
+│       │   ├── dashboard/               # KpiSparkCard & ActionStatusDonut (GSAP)
+│       │   ├── BottomNav.tsx            # Role-aware mobile floating bottom navbar
+│       │   ├── KarachiMap.tsx           # Leaflet map, custom pins, layers, geolocation
+│       │   ├── MapFilterBar.tsx         # Expandable status filter dock
+│       │   ├── ReportModal.tsx          # Quick map report modal
+│       │   ├── SiteHeader.tsx           # Desktop header + animated Profile Popup
+│       │   └── TankerQueueTable.tsx     # Container-query responsive queue table
+│       ├── context/                     # AuthContext & AppDataContext
+│       ├── pages/                       # LiveMap, Dashboard, Report, Queue, Profile, Auth, About
+│       ├── services/                    # Typed REST API client & Photon geocoding
+│       └── styles/                      # Civic-tech design tokens & responsive CSS
+│
+└── server/                              # Express 5 + MongoDB backend (feature-based)
+    ├── configs/                         # MongoDB & Cloudinary connections
+    ├── controllers/
+    │   ├── ai/ai.controller.js
+    │   ├── auth/auth.controller.js
+    │   ├── reports/reports.controller.js
+    │   └── tankers/tankers.controller.js
+    ├── middlewares/
+    │   ├── auth/auth.middleware.js      # requireAuth, optionalAuth, requireAdmin
+    │   ├── error/error.middleware.js    # Centralized safe error responses
+    │   ├── security/rateLimit.middleware.js
+    │   └── upload/upload.middleware.js  # MIME + magic-byte image validation
+    ├── models/
+    │   ├── email/EmailStats.js          # Monthly rejected report counter
+    │   ├── reports/Report.js
+    │   ├── tankers/TankerRequest.js
+    │   └── users/User.js
+    ├── routes/
+    │   ├── ai/ai.routes.js
+    │   ├── auth/auth.routes.js
+    │   ├── reports/reports.routes.js
+    │   └── tankers/tankers.routes.js
+    ├── services/
+    │   ├── ai/geminiUrgency.js          # Gemini Vision + prompt-injection defense
+    │   └── email/                       # Nodemailer service & branded HTML templates
+    ├── helper/validation.helper.js      # Joi schemas & URL safety validation
+    ├── test/app.test.js                 # Node built-in test runner (12 tests)
+    └── server.js
 ```
 
-## Frontend pages
+---
 
-### Live map: `/`
+## 📡 API Endpoints
 
-- Displays report pins and filters for status and issue type.
-- Supports area/place search and browser geolocation.
-- Shows quick totals for active reports, pending tankers, and resolved reports.
-- Opens report details and allows status changes.
-- Includes a quick report modal.
+| Method | Endpoint | Auth | Purpose |
+| --- | --- | --- | --- |
+| `GET` | `/` | Public | API health check & endpoint index |
+| `POST` | `/api/auth/register` | Public (rate-limited) | Register user (`bcrypt` hashed password) |
+| `POST` | `/api/auth/login` | Public (rate-limited) | Sign in & receive JWT |
+| `GET` | `/api/auth/me` | Bearer JWT | Get current authenticated profile |
+| `PATCH` | `/api/auth/me` | Bearer JWT | Update own profile fields |
+| `GET` | `/api/reports` | Optional JWT | List reports (masks reporter name if anonymous) |
+| `GET` | `/api/reports/:id` | Optional JWT | Get single report |
+| `POST` | `/api/reports` | Bearer JWT | Submit report + photo + Gemini AI triage + email |
+| `PATCH` | `/api/reports/:id` | Admin / Reporter* | Advance status (`new → in_progress → fixed`) or reopen |
+| `DELETE` | `/api/reports/:id` | Admin | Reject & remove report + track monthly stat + email |
+| `POST` | `/api/reports/admin/monthly-digest` | Admin | Send monthly HTML analytics summary email |
+| `GET` | `/api/tankers` | Optional JWT | List queue with live per-area positions (masks address for non-owners) |
+| `POST` | `/api/tankers` | Bearer JWT | Request a water tanker + confirmation email |
+| `PATCH` | `/api/tankers/:id` | Admin | Advance status (`queued → dispatched → delivered`) + email |
+| `DELETE` | `/api/tankers/:id` | Admin | Delete tanker request |
+| `POST` | `/api/ai/analyze` | Bearer JWT (rate-limited) | Run Gemini Vision urgency preview |
 
-### Report issue: `/report`
+<sub>*Only admins can move reports forward; the original reporter or an admin can reopen a `fixed` report.</sub>
 
-- Collects a water leak or flooded street type.
-- Lets the user search or pick a location and move the map pin.
-- Accepts an image up to 5 MB.
-- Sends the report to `POST /api/reports`.
+---
 
-### Tanker queue: `/queue`
+## 🔒 Security & Hardening
 
-- Collects requester details, area, address, and tanker size.
-- Stores the user's tanker request ID in `localStorage`.
-- Sends the request to `POST /api/tankers`.
-- Displays live queue position and tanker status progression.
+- **JWT & Auth**: `JWT_SECRET` enforced in production; passwords hashed with `bcrypt`.
+- **Rate Limiting**: Zero-dependency sliding-window limiters on auth, AI triage, write routes, and global `/api`.
+- **Upload Defense**: 5 MB cap, strict image MIME allowlist (SVG blocked), and **magic-byte signature checks** (JPEG, PNG, GIF, WebP).
+- **Safe URLs & XSS Prevention**: `photoUrl` / `avatarUrl` validated to allow only `http(s)://` or `data:image/*;base64,...`; all HTML email templates escape dynamic input.
+- **PII Protection**: Tanker home addresses are returned only to the owner or an admin; `reporterName` is hidden from anonymous callers.
+- **AI Prompt-Injection Guard**: Citizen text is sanitized and wrapped inside `<untrusted_citizen_input>` delimiters before calling Gemini Vision.
+- **Network Safety**: Explicit CORS allowlist (`CLIENT_URL` + dev origins), Helmet headers, and redacted production 500 error messages.
 
-### About: `/about`
+---
 
-Displays project information and project purpose.
+## 🚀 Local Setup
 
-## Backend data models
-
-### Report
-
-Key fields include:
-
-- `title`, `type`, `area`, `description`
-- `lat`, `lng`, and `photoUrl`
-- `status`: `new`, `in_progress`, or `fixed`
-- `urgencyScore`, `urgencyLevel`, and Gemini analysis fields
-- `aiSource`: `gemini` or `fallback`
-- `createdAt`
-
-### TankerRequest
-
-Key fields include:
-
-- `requesterName`, `area`, `address`
-- `tankerSize`: `1000 gal`, `2000 gal`, or `3000 gal`
-- `status`: `queued`, `dispatched`, or `delivered`
-- `createdAt`
-
-Queue positions are calculated in the API; they are not stored as a permanent field.
-
-## API endpoints
-
-| Method | Endpoint | Purpose |
-|---|---|---|
-| `GET` | `/` | API health and endpoint summary |
-| `GET` | `/api/reports` | List reports; optional `status` and `sort` query parameters |
-| `GET` | `/api/reports/:id` | Get one report |
-| `POST` | `/api/reports` | Create a report with JSON or multipart photo data |
-| `PATCH` | `/api/reports/:id` | Change report status |
-| `DELETE` | `/api/reports/:id` | Delete a report |
-| `GET` | `/api/tankers` | List tanker requests and live queue positions |
-| `POST` | `/api/tankers` | Join the tanker queue |
-| `PATCH` | `/api/tankers/:id` | Change tanker status |
-| `DELETE` | `/api/tankers/:id` | Delete a tanker request |
-| `POST` | `/api/ai/analyze` | Preview Gemini analysis for an image or report description |
-
-## Setup
-
-### Requirements
-
-- Node.js
-- npm
-- MongoDB local instance or MongoDB Atlas
-- Optional Gemini API key
-- Optional Cloudinary account
-
-### 1. Configure the backend
-
-Create `server/.env`:
-
+### 1. Backend (`server/.env`)
 ```env
 PORT=5000
 MONGODB_URI=mongodb://127.0.0.1:27017/paani-alert
+JWT_SECRET=your-strong-random-secret
 
 CLOUDINARY_NAME=
 CLOUDINARY_API_KEY=
@@ -184,91 +158,55 @@ CLOUDINARY_API_SECRET=
 
 GEMINI_API_KEY=
 GEMINI_MODEL=gemini-2.5-flash
+
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=465
+SMTP_SECURE=true
+SMTP_USER=
+SMTP_PASS=
+SMTP_FROM="Flonix · Paani Alert <no-reply@paanialert.pk>"
+ADMIN_EMAIL=admin@example.com
+CLIENT_URL=http://localhost:5173
 ```
 
-MongoDB is required. Cloudinary and Gemini are optional:
-
-- Without Cloudinary, uploaded photos fall back to base64 data URIs.
-- Without a Gemini key, reports receive a `Pending Review` fallback result.
-- Keeping secrets in the backend environment prevents them from being bundled into the frontend.
-
-### 2. Configure the frontend
-
-Create `client/.env.local`:
-
+### 2. Frontend (`client/.env.local`)
 ```env
 VITE_API_URL=http://localhost:5000/api
 ```
 
-The server defaults to port `5000`. The client also has `http://localhost:1000/api` as a fallback, so keep `VITE_API_URL` set explicitly unless the backend is running on port `1000`.
+### 3. Install & Run
+```bash
+# Terminal 1 — Backend
+cd server && npm install && npm run dev
 
-### 3. Install dependencies
-
-Run these commands from the project root:
-
-```powershell
-cd server
-npm install
-
-cd ..\client
-npm install
+# Terminal 2 — Frontend
+cd client && npm install && npm run dev
 ```
 
-### 4. Start the backend
+---
 
-```powershell
-cd server
-npm run dev
+## ✅ Verification & Testing
+
+```bash
+# Backend test suite (12/12 passing)
+cd server && npm test
+
+# Frontend lint, tests (4/4 passing) & production build
+cd client && npm run lint && npm test && npm run build
 ```
 
-For a normal process without nodemon:
+---
 
-```powershell
-npm start
-```
+## 🛠️ Tech Stack
 
-The API will normally be available at `http://localhost:5000`.
+**Frontend:** React 19 · TypeScript · Vite 8 · React Router 7 · Leaflet / React-Leaflet · GSAP 3 · Sonner · React Icons  
+**Backend:** Node.js (ESM) · Express 5 · MongoDB / Mongoose 9 · Joi · Multer · Nodemailer · Cloudinary · Gemini Vision API · Helmet · bcrypt · JWT
 
-### 5. Start the frontend
+---
 
-In a second terminal:
+<div align="center">
 
-```powershell
-cd client
-npm run dev
-```
+**Built for Karachi · CodeStorm Hack Day Karachi (MLH)**  
+*Keeping streets safe, leaks visible, and water deliveries fair.*
 
-Open the URL printed by Vite, usually `http://localhost:5173`.
-
-## Available scripts
-
-### Frontend
-
-```powershell
-npm run dev      # Start Vite development server
-npm run build    # Type-check and create the production build
-npm run test     # Run Vitest tests
-npm run lint     # Run Oxlint
-npm run preview  # Preview the production build
-```
-
-### Backend
-
-```powershell
-npm run dev      # Start with nodemon
-npm start        # Start with Node.js
-npm test         # Run Node test runner tests
-```
-
-## Important implementation details
-
-- CORS is enabled for the frontend, and Helmet adds security headers.
-- Uploaded images are limited to 5 MB and must have an image MIME type.
-- Report and tanker fields are validated before database writes.
-- MongoDB IDs are used as React report and tanker IDs.
-- Tanker queue order is oldest first; `Queued` requests receive live 1-based positions.
-- `Dispatched` and `Delivered` requests do not have queue positions.
-- The frontend stores only the user's tanker ID in `localStorage`.
-- There is no account/login system in the current implementation.
-- The API returns a standard JSON 404 and centralized error payload for unknown routes and failures.
-
+</div>

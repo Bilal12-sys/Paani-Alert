@@ -6,12 +6,14 @@ interface TankerQueueTableProps {
   items: TankerRequest[]
   userTankerId: string | null
   onCycleStatus: (item: TankerRequest) => void
+  canManage?: boolean
 }
 
 export default function TankerQueueTable({
   items,
   userTankerId,
   onCycleStatus,
+  canManage = false,
 }: TankerQueueTableProps) {
   if (items.length === 0) {
     return (
@@ -29,7 +31,11 @@ export default function TankerQueueTable({
     <section className="surface-card" aria-label="Live tanker delivery queue">
       <div className="table-wrapper" tabIndex={0} role="region" aria-label="Current delivery queue">
         <table className="queue-table">
-          <caption>Current Delivery Queue (Click a status pill to advance status)</caption>
+          <caption>
+            {canManage
+              ? 'Current Delivery Queue (Use buttons to dispatch or mark delivered)'
+              : 'Current Delivery Queue'}
+          </caption>
           <thead>
             <tr>
               <th scope="col">#</th>
@@ -53,14 +59,25 @@ export default function TankerQueueTable({
                   <td data-label="Area">{item.area}</td>
                   <td data-label="Volume">{item.size.toLocaleString()} gal</td>
                   <td data-label="Status">
-                    <button
-                      type="button"
-                      className="queue-status-btn"
-                      title="Click to advance status"
-                      onClick={() => onCycleStatus(item)}
-                    >
+                    {canManage && item.status !== 'Delivered' ? (
+                      <button
+                        type="button"
+                        className="queue-status-btn"
+                        title={
+                          item.status === 'Queued'
+                            ? 'Mark dispatched'
+                            : 'Mark delivered'
+                        }
+                        onClick={() => onCycleStatus(item)}
+                      >
+                        <StatusBadge status={item.status} />
+                        <span className="queue-action-label">
+                          {item.status === 'Queued' ? 'Dispatch' : 'Deliver'}
+                        </span>
+                      </button>
+                    ) : (
                       <StatusBadge status={item.status} />
-                    </button>
+                    )}
                   </td>
                 </tr>
               )

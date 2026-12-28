@@ -8,10 +8,22 @@ import type {
   TankerRequest,
   TankerSize,
   TankerStatus,
+  User,
 } from '../types'
 
 export const API_BASE_URL =
-  import.meta.env.VITE_API_URL?.trim().replace(/\/+$/, '') || 'http://localhost:1000/api'
+  import.meta.env.VITE_API_URL?.trim().replace(/\/+$/, '') || 'http://localhost:5000/api'
+
+export const AUTH_TOKEN_KEY = 'paani-alert-token'
+
+export function getAuthHeaders(): Record<string, string> {
+  try {
+    const token = localStorage.getItem(AUTH_TOKEN_KEY)
+    return token ? { Authorization: `Bearer ${token}` } : {}
+  } catch {
+    return {}
+  }
+}
 
 interface ServerReport {
   _id: string
@@ -29,6 +41,8 @@ interface ServerReport {
   aiReason?: string
   recommendedAction?: string
   aiSource?: 'gemini' | 'fallback'
+  reporterId?: string | null
+  reporterName?: string
   createdAt: string
 }
 
@@ -40,6 +54,7 @@ interface ServerTanker {
   tankerSize: '1000 gal' | '2000 gal' | '3000 gal'
   status: 'queued' | 'dispatched' | 'delivered'
   queuePosition: number | null
+  userId?: string | null
   createdAt: string
 }
 
@@ -115,6 +130,8 @@ function toClientReport(doc: ServerReport): Report {
     lat: doc.lat,
     lng: doc.lng,
     description: doc.description || '',
+    reporterId: doc.reporterId ?? null,
+    reporterName: doc.reporterName || '',
   }
 }
 
@@ -132,6 +149,7 @@ function toClientTanker(doc: ServerTanker, userTankerId: string | null): TankerR
     }),
     queuePosition: doc.queuePosition ?? null,
     isCurrentUser: doc._id === userTankerId,
+    userId: doc.userId ?? null,
   }
 }
 
@@ -143,8 +161,62 @@ async function parseJsonOrThrow<T>(res: Response): Promise<T> {
   return payload
 }
 
+export async function registerApi(input: {
+  name: string
+  email: string
+  password: string
+  confirmPassword: string
+  phone?: string
+  avatarUrl?: string
+}): Promise<{ token: string; user: User }> {
+  const res = await fetch(`${API_BASE_URL}/auth/register`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(input),
+  })
+  const payload = await parseJsonOrThrow<{ data: { token: string; user: User } }>(res)
+  return payload.data
+}
+
+export async function updateProfileApi(input: {
+  name?: string
+  phone?: string
+  avatarUrl?: string
+}): Promise<User> {
+  const res = await fetch(`${API_BASE_URL}/auth/me`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
+    body: JSON.stringify(input),
+  })
+  const payload = await parseJsonOrThrow<{ data: { user: User } }>(res)
+  return payload.data.user
+}
+
+export async function loginApi(input: {
+  email: string
+  password: string
+}): Promise<{ token: string; user: User }> {
+  const res = await fetch(`${API_BASE_URL}/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(input),
+  })
+  const payload = await parseJsonOrThrow<{ data: { token: string; user: User } }>(res)
+  return payload.data
+}
+
+export async function fetchMeApi(): Promise<User> {
+  const res = await fetch(`${API_BASE_URL}/auth/me`, {
+    headers: { ...getAuthHeaders() },
+  })
+  const payload = await parseJsonOrThrow<{ data: { user: User } }>(res)
+  return payload.data.user
+}
+
 export async function fetchReportsApi(): Promise<Report[]> {
-  const res = await fetch(`${API_BASE_URL}/reports`)
+  const res = await fetch(`${API_BASE_URL}/reports`, {
+    headers: { ...getAuthHeaders() },
+  })
   const payload = await parseJsonOrThrow<{ data: ServerReport[] }>(res)
   return (payload.data || []).map(toClientReport)
 }
@@ -161,11 +233,15 @@ export async function createReportApi(input: NewReportInput): Promise<Report> {
     form.append('lat', String(input.lat))
     form.append('lng', String(input.lng))
     form.append('photo', input.photoFile)
-    res = await fetch(`${API_BASE_URL}/reports`, { method: 'POST', body: form })
+    res = await fetch(`${API_BASE_URL}/reports`, {
+      method: 'POST',
+      headers: { ...getAuthHeaders() },
+      body: form,
+    })
   } else {
     res = await fetch(`${API_BASE_URL}/reports`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
       body: JSON.stringify({
         title: input.title,
         type: mapReportTypeToApi(input.type),
@@ -185,15 +261,61 @@ export async function createReportApi(input: NewReportInput): Promise<Report> {
 export async function updateReportStatusApi(id: string, status: ReportStatus): Promise<Report> {
   const res = await fetch(`${API_BASE_URL}/reports/${encodeURIComponent(id)}`, {
     method: 'PATCH',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
     body: JSON.stringify({ status: mapReportStatusToApi(status) }),
   })
   const payload = await parseJsonOrThrow<{ data: ServerReport }>(res)
   return toClientReport(payload.data)
 }
 
+export async function deleteReportApi(id: string): Promise<void> {
+  const res = await fetch(`${API_BASE_URL}/reports/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+    headers: { ...getAuthHeaders() },
+  })
+  await parseJsonOrThrow<{ success: boolean }>(res)
+}
+
+export interface MonthlyDigestResult {
+  sent: boolean
+  configured?: boolean
+  recipients?: string[]
+  summary: {
+    monthKey: string
+    monthLabel: string
+    stats: {
+      total: number
+      newCount: number
+      inProgress: number
+      fixed: number
+      rejected: number
+    }
+    tankerStats: {
+      total: number
+      queued: number
+      dispatched: number
+      delivered: number
+    }
+  }
+}
+
+export async function sendMonthlyDigestApi(input?: {
+  year?: number
+  month?: number
+  recipient?: string
+}): Promise<{ message: string; data: MonthlyDigestResult }> {
+  const res = await fetch(`${API_BASE_URL}/reports/admin/monthly-digest`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
+    body: JSON.stringify(input || {}),
+  })
+  return parseJsonOrThrow<{ message: string; data: MonthlyDigestResult }>(res)
+}
+
 export async function fetchTankersApi(userTankerId: string | null): Promise<TankerRequest[]> {
-  const res = await fetch(`${API_BASE_URL}/tankers`)
+  const res = await fetch(`${API_BASE_URL}/tankers`, {
+    headers: { ...getAuthHeaders() },
+  })
   const payload = await parseJsonOrThrow<{ data: ServerTanker[] }>(res)
   return (payload.data || []).map((item) => toClientTanker(item, userTankerId))
 }
@@ -201,7 +323,7 @@ export async function fetchTankersApi(userTankerId: string | null): Promise<Tank
 export async function createTankerApi(input: NewTankerInput): Promise<TankerRequest> {
   const res = await fetch(`${API_BASE_URL}/tankers`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
     body: JSON.stringify({
       requesterName: input.name.trim(),
       area: input.area,
@@ -220,9 +342,55 @@ export async function updateTankerStatusApi(
 ): Promise<TankerRequest> {
   const res = await fetch(`${API_BASE_URL}/tankers/${encodeURIComponent(id)}`, {
     method: 'PATCH',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
     body: JSON.stringify({ status: mapTankerStatusToApi(status) }),
   })
   const payload = await parseJsonOrThrow<{ data: ServerTanker }>(res)
   return toClientTanker(payload.data, userTankerId)
+}
+
+export interface AiAnalyzeResult {
+  urgencyScore: number
+  urgencyLevel: SeverityLevel
+  issueDetected: string
+  reason: string
+  recommendedAction: string
+  aiSource: 'gemini' | 'fallback'
+}
+
+export async function analyzeReportApi(input: {
+  type: IssueType
+  area: string
+  description: string
+  photoFile?: File
+}): Promise<AiAnalyzeResult | null> {
+  try {
+    let res: Response
+    if (input.photoFile) {
+      const form = new FormData()
+      form.append('type', mapReportTypeToApi(input.type))
+      form.append('area', input.area)
+      form.append('description', input.description)
+      form.append('photo', input.photoFile)
+      res = await fetch(`${API_BASE_URL}/ai/analyze`, {
+        method: 'POST',
+        body: form,
+      })
+    } else {
+      res = await fetch(`${API_BASE_URL}/ai/analyze`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          type: mapReportTypeToApi(input.type),
+          area: input.area,
+          description: input.description,
+        }),
+      })
+    }
+    if (!res.ok) return null
+    const payload = (await res.json()) as { data?: AiAnalyzeResult }
+    return payload.data ?? null
+  } catch {
+    return null
+  }
 }

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { gsap } from 'gsap'
 import { FiDroplet, FiX } from 'react-icons/fi'
+import { useAuth } from '../context/AuthContext'
 import { getNextReportStatus } from '../data/reports'
 import type { Report } from '../types'
 import StatusBadge from './StatusBadge'
@@ -19,9 +20,14 @@ export default function ReportDetailCard({
   onViewDetails,
 }: ReportDetailCardProps) {
   const cardRef = useRef<HTMLElement>(null)
+  const { user, isAdmin } = useAuth()
   const nextStatus = getNextReportStatus(report.status)
   const nextClass =
     nextStatus === 'Fixed' ? 'to-fixed' : nextStatus === 'New' ? 'to-new' : ''
+  const isReporter = Boolean(user && report.reporterId && report.reporterId === user.id)
+  const canUpdate =
+    report.status === 'Fixed' ? isAdmin || isReporter : isAdmin
+  const actionLabel = report.status === 'Fixed' ? 'Still broken' : nextStatus
 
   useEffect(() => {
     const el = cardRef.current
@@ -71,7 +77,7 @@ export default function ReportDetailCard({
       </div>
 
       <div className={`urgency-banner ${report.severity.toLowerCase()}`}>
-        <div className="urgency-score">{report.urgencyScore}/10</div>
+        <div className="urgency-score">{report.aiVerified ? report.urgencyScore + '/10' : '—'}</div>
         <div className="urgency-meta">
           <strong>{report.severity}</strong>
           <span>{report.photoUrl ? 'Photo attached' : 'Community report'}</span>
@@ -97,16 +103,22 @@ export default function ReportDetailCard({
       </div>
 
       <div className="detail-card-actions">
-        <div className="detail-status-group">
-          <span>Update Status:</span>
-          <button
-            type="button"
-            className={`status-action-btn ${nextClass}`}
-            onClick={() => onUpdateStatus(report)}
-          >
-            {nextStatus}
-          </button>
-        </div>
+        {canUpdate ? (
+          <div className="detail-status-group">
+            <span>{report.status === 'Fixed' ? 'Check fix:' : 'Update Status:'}</span>
+            <button
+              type="button"
+              className={`status-action-btn ${nextClass}`}
+              onClick={() => onUpdateStatus(report)}
+            >
+              {actionLabel}
+            </button>
+          </div>
+        ) : (
+          <span style={{ fontSize: 12, color: 'var(--muted)' }}>
+            {report.status === 'Fixed' ? 'Fixed' : 'Water team updates status'}
+          </span>
+        )}
         <button
           type="button"
           className="btn-secondary"

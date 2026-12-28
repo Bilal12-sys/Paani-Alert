@@ -12,6 +12,7 @@ import { getNextTankerStatus } from '../data/tankers'
 import {
   createReportApi,
   createTankerApi,
+  deleteReportApi,
   fetchReportsApi,
   fetchTankersApi,
   updateReportStatusApi,
@@ -35,6 +36,7 @@ interface AppDataContextValue {
   refreshData: () => Promise<void>
   addReport: (input: NewReportInput) => Promise<Report>
   updateReportStatus: (id: string, status?: ReportStatus) => Promise<Report | undefined>
+  deleteReport: (id: string) => Promise<void>
   reportCounts: {
     total: number
     newCount: number
@@ -123,6 +125,11 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     return updated
   }
 
+  const deleteReport = async (id: string): Promise<void> => {
+    await deleteReportApi(id)
+    setReports((prev) => prev.filter((report) => report.id !== id))
+  }
+
   const addTankerRequest = async (input: NewTankerInput): Promise<TankerRequest> => {
     const created = await createTankerApi(input)
     setUserTankerId(created.id)
@@ -175,6 +182,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     refreshData,
     addReport,
     updateReportStatus,
+    deleteReport,
     reportCounts,
     tankerQueue,
     userTankerId,

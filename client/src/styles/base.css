@@ -44,6 +44,33 @@ a {
   outline-offset: 2px;
 }
 
+/* Soft aqua overlay scrollbars matching Flonix palette */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(31, 122, 140, 0.34) transparent;
+}
+
+*::-webkit-scrollbar {
+  inline-size: 7px;
+  block-size: 7px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: rgba(31, 122, 140, 0.3);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: rgba(31, 122, 140, 0.52);
+  background-clip: content-box;
+}
+
 .app-shell {
   width: 100%;
   min-height: 100vh;

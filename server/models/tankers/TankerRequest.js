@@ -27,6 +27,11 @@ const tankerRequestSchema = new mongoose.Schema(
             enum: ["queued", "dispatched", "delivered"],
             default: "queued",
         },
+        userId: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "User",
+            default: null,
+        },
         createdAt: {
             type: Date,
             default: Date.now,
