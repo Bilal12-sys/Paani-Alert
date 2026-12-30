@@ -348,7 +348,7 @@ function CrystalGridCanvas({
         ctx.fillRect(0, 0, width, height)
       }
 
-      // Base 3D-beveled crystal facets (gray shadow edge + crisp white highlight edge)
+      // Base 3D-beveled crystal facets (clearer gray shadow edge + crisp white highlight edge)
       for (let row = -1; row <= rows; row++) {
         const offsetX = row % 2 === 0 ? 0 : halfW
         const cy = row * halfH
@@ -360,26 +360,27 @@ function CrystalGridCanvas({
 
         for (let col = -1; col <= cols; col++) {
           const cx = col * halfW * 2 + offsetX
-          // Subtle cool glass bevel
+          // Crisp glass highlight bevel
           ctx.beginPath()
           ctx.moveTo(cx - halfW, cy)
           ctx.lineTo(cx, cy - halfH)
           ctx.lineTo(cx + halfW, cy)
-          ctx.strokeStyle = `rgba(255, 255, 255, ${0.85 * fade})`
-          ctx.lineWidth = 1.2
+          ctx.strokeStyle = `rgba(255, 255, 255, ${0.95 * fade})`
+          ctx.lineWidth = 1.5
           ctx.stroke()
 
+          // Stronger cool shadow bevel
           ctx.beginPath()
           ctx.moveTo(cx + halfW, cy)
           ctx.lineTo(cx, cy + halfH)
           ctx.lineTo(cx - halfW, cy)
-          ctx.strokeStyle = `rgba(188, 206, 215, ${0.68 * fade})`
-          ctx.lineWidth = 1
+          ctx.strokeStyle = `rgba(148, 178, 192, ${0.88 * fade})`
+          ctx.lineWidth = 1.35
           ctx.stroke()
 
           drawDiamond(cx, cy, halfW, halfH)
-          ctx.strokeStyle = `rgba(202, 217, 224, ${0.34 * fade})`
-          ctx.lineWidth = 0.8
+          ctx.strokeStyle = `rgba(162, 189, 202, ${0.58 * fade})`
+          ctx.lineWidth = 1.05
           ctx.stroke()
         }
       }
@@ -1093,7 +1094,7 @@ export default function AuthPage() {
               className={`auth-tab-btn ${mode === 'login' ? 'active' : ''}`}
               onClick={() => setMode('login')}
             >
-              Sign In
+              Login
             </button>
             <button
               type="button"
@@ -1226,7 +1227,7 @@ export default function AuthPage() {
 
             <button type="submit" className="auth-submit-btn" disabled={isSubmitting}>
               <span>
-                {isSubmitting ? 'Please wait...' : mode === 'login' ? 'Sign In' : 'Sign Up'}
+                {isSubmitting ? 'Please wait...' : mode === 'login' ? 'Login' : 'Sign Up'}
               </span>
               {!isSubmitting && <FiArrowRight size={16} aria-hidden="true" />}
             </button>
@@ -1239,7 +1240,7 @@ export default function AuthPage() {
               className="auth-switch-link"
               onClick={() => setMode((prev) => (prev === 'login' ? 'register' : 'login'))}
             >
-              {mode === 'login' ? 'Sign Up' : 'Sign In'}
+              {mode === 'login' ? 'Sign Up' : 'Login'}
             </button>
           </p>
         </section>

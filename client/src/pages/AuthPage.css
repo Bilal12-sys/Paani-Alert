@@ -83,13 +83,13 @@
 .auth-card {
   position: relative;
   pointer-events: auto;
-  inline-size: min(444px, 100%);
-  min-block-size: min(515px, calc(100dvh - 180px));
+  inline-size: min(388px, 100%);
+  min-block-size: min(448px, calc(100dvh - 180px));
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: clamp(30px, 4.4vh, 44px) clamp(28px, 3.6vw, 42px) clamp(26px, 3.8vh, 36px);
-  border-radius: 28px;
+  padding: clamp(22px, 3.2vh, 32px) clamp(22px, 2.8vw, 32px) clamp(20px, 2.8vh, 28px);
+  border-radius: 24px;
   transform-style: preserve-3d;
   background: linear-gradient(
     180deg,
@@ -118,11 +118,11 @@
 }
 
 .auth-logo-frame {
-  inline-size: clamp(58px, 7.6vh, 76px);
-  block-size: clamp(58px, 7.6vh, 76px);
+  inline-size: clamp(48px, 6.2vh, 62px);
+  block-size: clamp(48px, 6.2vh, 62px);
   display: grid;
   place-items: center;
-  margin: 0 auto clamp(6px, 1vh, 10px);
+  margin: 0 auto clamp(4px, 0.7vh, 8px);
   overflow: hidden;
   transform: translateZ(26px);
   filter:
@@ -133,7 +133,7 @@
 .auth-card-title {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(27px, 3.5vh, 34px);
+  font-size: clamp(24px, 3vh, 29px);
   font-weight: 800;
   letter-spacing: -0.04em;
   line-height: 1.06;
@@ -143,8 +143,8 @@
 }
 
 .auth-tagline {
-  margin: 6px 0 clamp(18px, 2.8vh, 26px);
-  font-size: clamp(12.5px, 1.5vh, 14px);
+  margin: 4px 0 clamp(14px, 2vh, 20px);
+  font-size: clamp(12px, 1.4vh, 13px);
   font-weight: 600;
   letter-spacing: -0.01em;
   transform: translateZ(16px);
@@ -160,7 +160,7 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   padding: 4px;
-  margin-block-end: clamp(18px, 2.8vh, 26px);
+  margin-block-end: clamp(14px, 2vh, 18px);
   border-radius: 12px;
   background: #edf3f5;
   box-shadow: inset 0 1px 2px rgba(18, 56, 68, 0.06);
