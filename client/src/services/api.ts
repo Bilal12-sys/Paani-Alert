@@ -11,8 +11,13 @@ import type {
   User,
 } from '../types'
 
-export const API_BASE_URL =
-  import.meta.env.VITE_API_URL?.trim().replace(/\/+$/, '') || 'http://localhost:5000/api'
+const rawApiUrl = import.meta.env.VITE_API_URL?.trim().replace(/\/+$/, '') || ''
+
+export const API_BASE_URL = rawApiUrl
+  ? rawApiUrl.endsWith('/api')
+    ? rawApiUrl
+    : `${rawApiUrl}/api`
+  : 'http://localhost:5000/api'
 
 export const AUTH_TOKEN_KEY = 'paani-alert-token'
 

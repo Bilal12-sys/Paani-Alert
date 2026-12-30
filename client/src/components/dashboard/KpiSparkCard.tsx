@@ -179,8 +179,6 @@ export default function KpiSparkCard({
 
     const mm = gsap.matchMedia()
     mm.add('(prefers-reduced-motion: no-preference) and (hover: hover)', () => {
-      const rx = gsap.quickTo(card, 'rotationX', { duration: 0.35, ease: 'power2.out' })
-      const ry = gsap.quickTo(card, 'rotationY', { duration: 0.35, ease: 'power2.out' })
       const yMove = gsap.quickTo(card, 'y', { duration: 0.3, ease: 'power2.out' })
 
       gsap.set(card, { transformPerspective: 850 })
@@ -191,14 +189,24 @@ export default function KpiSparkCard({
         const py = (e.clientY - rect.top) / rect.height
         card.style.setProperty('--glare-x', `${(px * 100).toFixed(1)}%`)
         card.style.setProperty('--glare-y', `${(py * 100).toFixed(1)}%`)
-        rx((0.5 - py) * 7)
-        ry((px - 0.5) * 9)
+        gsap.to(card, {
+          rotationX: (0.5 - py) * 7,
+          rotationY: (px - 0.5) * 9,
+          duration: 0.35,
+          ease: 'power2.out',
+          overwrite: 'auto',
+        })
         yMove(-4)
       }
 
       const handleLeave = () => {
-        rx(0)
-        ry(0)
+        gsap.to(card, {
+          rotationX: 0,
+          rotationY: 0,
+          duration: 0.35,
+          ease: 'power2.out',
+          overwrite: 'auto',
+        })
         yMove(0)
       }
 

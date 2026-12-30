@@ -922,20 +922,28 @@ export default function AuthPage() {
         // Tactile subtle 3D parallax tilt on the card itself
         if (card) {
           gsap.set(card, { transformPerspective: 1100 })
-          const rotX = gsap.quickTo(card, 'rotateX', { duration: 0.55, ease: 'power3.out' })
-          const rotY = gsap.quickTo(card, 'rotateY', { duration: 0.55, ease: 'power3.out' })
 
           const onMove = (e: PointerEvent) => {
             const r = card.getBoundingClientRect()
             const nx = (e.clientX - (r.left + r.width / 2)) / (r.width / 2)
             const ny = (e.clientY - (r.top + r.height / 2)) / (r.height / 2)
-            rotY(gsap.utils.clamp(-1, 1, nx) * 4.2)
-            rotX(gsap.utils.clamp(-1, 1, -ny) * 3.8)
+            gsap.to(card, {
+              rotationY: gsap.utils.clamp(-1, 1, nx) * 4.2,
+              rotationX: gsap.utils.clamp(-1, 1, -ny) * 3.8,
+              duration: 0.55,
+              ease: 'power3.out',
+              overwrite: 'auto',
+            })
           }
 
           const onLeave = () => {
-            rotX(0)
-            rotY(0)
+            gsap.to(card, {
+              rotationX: 0,
+              rotationY: 0,
+              duration: 0.55,
+              ease: 'power3.out',
+              overwrite: 'auto',
+            })
           }
 
           card.addEventListener('pointermove', onMove)
