@@ -1,67 +1,77 @@
-/* Modern Responsive Pani Alert / Flonix Admin Dashboard */
+/* Modern Full-Width Civic-Tech Admin Dashboard — Crisp, No Ambient Slop */
 
 .pd-shell {
   position: relative;
   flex: 1;
-  /* min-block-size: calc(100dvh - var(--header-height)); */
-  padding-block: clamp(18px, 2.6vw, 28px) clamp(40px, 5vw, 64px);
+  min-height: 0;
+  padding: 14px 16px 28px;
   overflow-x: clip;
-  background:
-    radial-gradient(ellipse 60% 45% at 10% 0%, rgba(31, 122, 140, 0.08), transparent 70%),
-    radial-gradient(ellipse 55% 40% at 92% 18%, rgba(63, 152, 114, 0.07), transparent 68%),
-    radial-gradient(ellipse 50% 45% at 70% 95%, rgba(59, 111, 212, 0.06), transparent 70%),
-    var(--bg);
+  overflow-y: auto;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
 }
 
-/* Subtle floating caustic background orbs (animated with GSAP) */
 .pd-ambient {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  overflow: hidden;
-}
-
-.pd-orb {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(68px);
-  opacity: 0.45;
-  will-change: transform;
-}
-
-.pd-orb--teal {
-  inline-size: 380px;
-  block-size: 380px;
-  inset-block-start: -90px;
-  inset-inline-start: -80px;
-  background: radial-gradient(circle, rgba(31, 122, 140, 0.22), transparent 70%);
-}
-
-.pd-orb--mint {
-  inline-size: 320px;
-  block-size: 320px;
-  inset-block-start: 28%;
-  inset-inline-end: -70px;
-  background: radial-gradient(circle, rgba(63, 152, 114, 0.18), transparent 70%);
-}
-
-.pd-orb--sky {
-  inline-size: 360px;
-  block-size: 360px;
-  inset-block-end: -110px;
-  inset-inline-start: 35%;
-  background: radial-gradient(circle, rgba(59, 111, 212, 0.14), transparent 70%);
+  display: none;
 }
 
 .pd-container {
   position: relative;
   z-index: 1;
-  inline-size: min(1320px, calc(100% - 36px));
-  margin-inline: auto;
+  inline-size: 100%;
+  max-inline-size: none;
+  margin: 0;
   display: flex;
   flex-direction: column;
-  gap: clamp(16px, 2vw, 22px);
+  gap: 14px;
+}
+
+/* Wireframe Bento Grid — full-width, natural breathing heights, NEVER clips or overlaps */
+.pd-bento-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.88fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.pd-bento-col {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.pd-panel-grow,
+.pd-panel-delivery,
+.pd-panel-urgent,
+.pd-panel-donut {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: visible;
+}
+
+.pd-panel-grow .pd-table-wrap,
+.pd-panel-delivery .pd-table-wrap {
+  max-height: 340px;
+  overflow-y: auto;
+}
+
+.pd-panel-urgent .pd-urgent-list {
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.pd-panel-donut {
+  padding: 20px 22px;
+}
+
+@media (max-width: 1024px) {
+  .pd-bento-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* ── Top Utility Bar ─────────────────────────────────────────── */
@@ -201,43 +211,25 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 14px;
-  padding: 18px 20px;
-  border-radius: 16px;
-  border: 1px solid rgba(214, 228, 230, 0.9);
-  background: rgba(255, 255, 255, 0.96);
-  backdrop-filter: blur(10px);
-  box-shadow:
-    0 2px 8px rgba(20, 47, 54, 0.04),
-    0 10px 26px rgba(20, 47, 54, 0.04);
+  gap: 12px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: 0 1px 3px rgba(20, 47, 54, 0.04);
   transform-style: preserve-3d;
   will-change: transform;
-  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 }
 
 .pd-kpi-card::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    260px circle at var(--glare-x, 50%) var(--glare-y, 50%),
-    rgba(31, 122, 140, 0.09),
-    transparent 65%
-  );
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.25s ease;
+  display: none;
 }
 
 .pd-kpi-card:hover {
   border-color: var(--brand-border);
-  box-shadow:
-    0 10px 28px rgba(20, 47, 54, 0.08),
-    0 2px 6px rgba(31, 122, 140, 0.06);
-}
-
-.pd-kpi-card:hover::before {
-  opacity: 1;
+  box-shadow: 0 8px 22px rgba(20, 47, 54, 0.07);
+  transform: translateY(-2px);
 }
 
 .pd-kpi-head {

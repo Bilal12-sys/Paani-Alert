@@ -48,10 +48,12 @@ export default function ReportPage() {
       reverseControllerRef.current?.abort()
       const controller = new AbortController()
       reverseControllerRef.current = controller
-      void reverseGeocode(lat, lng, controller.signal).then((place) => {
-        const current = coordsRef.current
-        if (place && current[0] === lat && current[1] === lng) setArea(place.label)
-      }).catch(() => undefined)
+      void reverseGeocode(lat, lng, controller.signal)
+        .then((place) => {
+          const current = coordsRef.current
+          if (place && current[0] === lat && current[1] === lng) setArea(place.label)
+        })
+        .catch(() => undefined)
     }
   }
 
@@ -123,13 +125,10 @@ export default function ReportPage() {
   }
 
   return (
-    <main ref={pageRef} className="page-container">
-      <form
-        className="surface-card form-stack report-form"
-        onSubmit={handleSubmit}
-        data-animate
-        style={{ inlineSize: '100%', maxInlineSize: '100%' }}
-      >
+    <main ref={pageRef} className="canvas-fit-page">
+      <form className="canvas-report-grid" onSubmit={handleSubmit} data-animate>
+        {/* Left column: Issue Type, Select Location, Or Choose from Map */}
+        <section className="canvas-col canvas-col-left">
           {!isAuthenticated && (
             <div className="auth-prompt-banner">
               Sign in before submitting a report.{' '}
@@ -138,50 +137,47 @@ export default function ReportPage() {
               </Link>
             </div>
           )}
-          <div>
-            <h2 className="card-section-title">Issue Type</h2>
+
+          <div className="canvas-section">
+            <h2 className="canvas-section-title">Issue Type</h2>
             <div className="option-grid-2">
               <button
                 type="button"
                 className={`select-card ${issueType === 'Water leak' ? 'selected' : ''}`}
-                onClick={() => {
-                  setIssueType('Water leak')
-                }}
+                onClick={() => setIssueType('Water leak')}
               >
                 <span className="select-card-icon">
                   <FiDroplet aria-hidden="true" />
                 </span>
                 <span className="select-card-content">
-                  <strong>Water Leak</strong>
-                  <span>Burst pipes, dripping mains, open valves</span>
+                  <strong>Water leak</strong>
+                  <span>Burst pipe or open valve</span>
                 </span>
               </button>
 
               <button
                 type="button"
                 className={`select-card ${issueType === 'Flooded street' ? 'selected' : ''}`}
-                onClick={() => {
-                  setIssueType('Flooded street')
-                }}
+                onClick={() => setIssueType('Flooded street')}
               >
                 <span className="select-card-icon">
                   <FiHome aria-hidden="true" />
                 </span>
                 <span className="select-card-content">
-                  <strong>Flooded Street</strong>
-                  <span>Standing rainwater, clogged drains, submerged roads</span>
+                  <strong>Flooded street</strong>
+                  <span>Standing water or clogged drain</span>
                 </span>
               </button>
             </div>
           </div>
 
-          <div>
-            <h2 className="card-section-title">Location Selection</h2>
+          <div className="canvas-section">
+            <h2 className="canvas-section-title">Select Location</h2>
             <PlaceSearchField
-              label="Location or neighborhood (any place)"
+              label=""
               value={area}
               onChange={setArea}
-              placeholder="Search a city, neighborhood, street, or landmark"
+              placeholder="Search any area, street, or landmark"
               onSelect={(place) => {
                 reverseControllerRef.current?.abort()
                 coordsRef.current = [place.lat, place.lng]
@@ -190,44 +186,50 @@ export default function ReportPage() {
                 setMapTarget([place.lat, place.lng])
               }}
             />
-            <div className="coords-box report-coordinates">
-              <strong>Pin: {coords[0].toFixed(5)}° N, {coords[1].toFixed(5)}° E</strong>
-              <span>Drag the pin or click the map. The location field updates as you move it.</span>
-            </div>
-            <LocationPickerMap
-              coords={coords}
-              recenterTarget={mapTarget}
-              onPick={setSelectedLocation}
-              onUseCurrentLocation={handleUseLocation}
-            />
           </div>
 
-          <div>
-            <h2 className="card-section-title">Photo Upload</h2>
+          <div className="canvas-section canvas-map-section">
+            <div className="canvas-section-head">
+              <h2 className="canvas-section-title">Or Choose from Map</h2>
+              <small>{coords[0].toFixed(4)}° N, {coords[1].toFixed(4)}° E</small>
+            </div>
+            <div className="canvas-map-wrap">
+              <LocationPickerMap
+                coords={coords}
+                recenterTarget={mapTarget}
+                onPick={setSelectedLocation}
+                onUseCurrentLocation={handleUseLocation}
+              />
+            </div>
+          </div>
+        </section>
+
+        {/* Right column: Photo Upload, Short Desc, Submit Report */}
+        <section className="canvas-col canvas-col-right">
+          <div className="canvas-section canvas-upload-section">
+            <h2 className="canvas-section-title">Photo Upload</h2>
             <button
               type="button"
-              className="upload-zone"
-              style={{ inlineSize: '100%', textAlign: 'left' }}
+              className={`upload-zone canvas-big-drop ${photoUrl ? 'has-photo' : ''}`}
               onClick={() => fileInputRef.current?.click()}
             >
               {photoUrl ? (
-                <img src={photoUrl} alt="Uploaded issue preview" className="upload-preview" />
+                <img src={photoUrl} alt="Uploaded issue preview" className="canvas-big-preview" />
               ) : (
-                <span className="upload-placeholder-icon">
-                  <FiUploadCloud aria-hidden="true" />
+                <div className="report-big-empty">
+                  <span className="upload-placeholder-icon">
+                    <FiUploadCloud aria-hidden="true" />
+                  </span>
+                  <strong>Click to upload street photo</strong>
+                  <span>JPG, PNG or WEBP</span>
+                </div>
+              )}
+              {photoName && (
+                <span className="report-uploaded-tag">
+                  <FiCheck aria-hidden="true" />
+                  {photoName}
                 </span>
               )}
-              <span className="upload-meta">
-                <strong>{photoName || 'Click to upload a street photo (JPG, PNG, WEBP)'}</strong>
-                {photoName ? (
-                  <span>
-                    <FiCheck aria-hidden="true" />
-                    Photo uploaded
-                  </span>
-                ) : (
-                  <span className="hint">Optional — add a photo to show the issue</span>
-                )}
-              </span>
             </button>
             <input
               ref={fileInputRef}
@@ -238,23 +240,21 @@ export default function ReportPage() {
             />
           </div>
 
-          <label className="field-label">
-            Short Note / Description
+          <div className="canvas-section canvas-desc-section">
+            <h2 className="canvas-section-title">Short Description</h2>
             <textarea
-              className="field-textarea"
+              className="field-textarea canvas-desc-input"
               required
-              rows={3}
               placeholder="Describe the depth, road blockage, or nearest landmark..."
               value={description}
-              onChange={(event) => {
-                setDescription(event.target.value)
-              }}
+              onChange={(event) => setDescription(event.target.value)}
             />
-          </label>
+          </div>
 
-          <button type="submit" className="btn-primary report-submit" disabled={isSubmitting}>
-            {isSubmitting ? 'Submitting report…' : 'Submit report'}
+          <button type="submit" className="btn-primary canvas-submit-btn" disabled={isSubmitting}>
+            {isSubmitting ? 'Submitting report…' : 'Submit Report'}
           </button>
+        </section>
       </form>
     </main>
   )

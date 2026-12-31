@@ -225,35 +225,6 @@ export default function DashboardPage() {
     const ctx = gsap.context(() => {
       const mm = gsap.matchMedia()
       mm.add('(prefers-reduced-motion: no-preference)', () => {
-        // Infinite soft caustic background orb drift
-        gsap.to('.pd-orb--teal', {
-          x: 60,
-          y: 40,
-          scale: 1.12,
-          duration: 11,
-          repeat: -1,
-          yoyo: true,
-          ease: 'sine.inOut',
-        })
-        gsap.to('.pd-orb--mint', {
-          x: -50,
-          y: -35,
-          scale: 1.15,
-          duration: 13,
-          repeat: -1,
-          yoyo: true,
-          ease: 'sine.inOut',
-        })
-        gsap.to('.pd-orb--sky', {
-          x: 45,
-          y: -45,
-          scale: 1.08,
-          duration: 15,
-          repeat: -1,
-          yoyo: true,
-          ease: 'sine.inOut',
-        })
-
         // Master intro timeline
         const tl = gsap.timeline({ defaults: { ease: 'power3.out' } })
 
@@ -495,9 +466,10 @@ export default function DashboardPage() {
           />
         </section>
 
-        {/* Row 2: Report Queue + Urgent Actions */}
-        <div className="pd-mid-grid">
-          <section id="reports" className="pd-panel" style={{ scrollMarginTop: 88 }}>
+        {/* Row 2 & 3 Bento Grid matching wireframe: Left (Report Queue + Delivery Queue), Right (Urgent Actions + Action Status Donut) */}
+        <div className="pd-bento-grid">
+          <div className="pd-bento-col pd-bento-left">
+            <section id="reports" className="pd-panel pd-panel-grow" style={{ scrollMarginTop: 88 }}>
             <div className="pd-panel-head">
               <div className="pd-panel-title-wrap">
                 <h2 className="pd-panel-title">Report Queue</h2>
@@ -642,10 +614,99 @@ export default function DashboardPage() {
             )}
           </section>
 
-          <section className="pd-panel">
-            <div className="pd-panel-head">
-              <h2 className="pd-panel-title">Urgent Actions</h2>
-              <div className="pd-filter-group">
+            <section id="tankers" className="pd-panel pd-panel-delivery" style={{ scrollMarginTop: 88 }}>
+              <div className="pd-panel-head">
+                <div className="pd-panel-title-wrap">
+                  <h2 className="pd-panel-title">Current Delivery Queue</h2>
+                  <span className="pd-count-pill">
+                    {activeDeliveriesCount} active
+                  </span>
+                </div>
+                <Link to="/queue" className="pd-map-pill">
+                  <FiTruck aria-hidden="true" />
+                  Full Queue
+                </Link>
+              </div>
+
+              {tankerQueue.length === 0 ? (
+                <div className="pd-empty">
+                  <span className="pd-empty-icon"><FiTruck aria-hidden="true" /></span>
+                  <strong>No tanker requests in queue</strong>
+                  <span>When residents request water tankers, live dispatch bars appear here.</span>
+                </div>
+              ) : (
+                <div className="pd-table-wrap">
+                  <table className="pd-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">Delivery / Resident</th>
+                        <th scope="col">Destination</th>
+                        <th scope="col">Volume</th>
+                        <th scope="col">Status &amp; Progress</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {tankerQueue.slice(0, 6).map((item) => {
+                        const prog = getTankerProgress(item)
+                        const isYou = item.id === userTankerId
+                        return (
+                          <tr key={item.id} className="pd-row">
+                            <td>
+                              <span className="pd-row-name">
+                                {item.queuePosition ? `Route #${item.queuePosition}: ` : ''}
+                                {item.name}
+                                {isYou ? ' (You)' : ''}
+                              </span>
+                            </td>
+                            <td className="pd-row-desc" title={item.address}>
+                              {item.area}
+                            </td>
+                            <td style={{ whiteSpace: 'nowrap', fontWeight: 600, color: 'var(--ink)' }}>
+                              {item.size.toLocaleString()} gal
+                            </td>
+                            <td className="pd-delivery-progress-cell">
+                              <div className="pd-progress-meta">
+                                <span className="pd-progress-label">{prog.label}</span>
+                                {item.status !== 'Delivered' ? (
+                                  <button
+                                    type="button"
+                                    className="pd-tanker-action-btn"
+                                    disabled={busy}
+                                    onClick={() =>
+                                      void runAction(
+                                        () => cycleTankerStatus(item.id),
+                                        `Tanker status updated for ${item.area}`,
+                                      )
+                                    }
+                                  >
+                                    {item.status === 'Queued' ? 'Dispatch' : 'Deliver'}
+                                  </button>
+                                ) : (
+                                  <span className="pd-progress-pct">{prog.pct}%</span>
+                                )}
+                              </div>
+                              <div className="pd-progress-track">
+                                <div
+                                  className={`pd-progress-fill ${prog.cls}`}
+                                  style={{ width: `${prog.pct}%` }}
+                                />
+                              </div>
+                            </td>
+                          </tr>
+                        )
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </section>
+          </div>
+
+          <div className="pd-bento-col pd-bento-right">
+            <section className="pd-panel pd-panel-urgent">
+              <div className="pd-panel-head">
+                <h2 className="pd-panel-title">Urgent Actions</h2>
+                <div className="pd-filter-group">
                 <span className="pd-filter-label">Status:</span>
                 <div ref={segWrapRef} className="pd-segmented" role="tablist" aria-label="Filter urgent actions">
                   <span ref={segIndicatorRef} className="pd-segmented-indicator" aria-hidden="true" />
@@ -704,106 +765,16 @@ export default function DashboardPage() {
                 })}
               </div>
             )}
-          </section>
-        </div>
+            </section>
 
-        {/* Row 3: Current Delivery Queue + Action Status Donut */}
-        <div className="pd-bottom-grid">
-          <section id="tankers" className="pd-panel" style={{ scrollMarginTop: 88 }}>
-            <div className="pd-panel-head">
-              <div className="pd-panel-title-wrap">
-                <h2 className="pd-panel-title">Current Delivery Queue</h2>
-                <span className="pd-count-pill">
-                  {activeDeliveriesCount} active {activeDeliveriesCount === 1 ? 'delivery' : 'deliveries'}
-                </span>
-              </div>
-              <Link to="/queue" className="pd-map-pill">
-                <FiTruck aria-hidden="true" />
-                Full Queue
-              </Link>
-            </div>
-
-            {tankerQueue.length === 0 ? (
-              <div className="pd-empty">
-                <span className="pd-empty-icon"><FiTruck aria-hidden="true" /></span>
-                <strong>No tanker requests in queue</strong>
-                <span>When residents request water tankers, live dispatch bars appear here.</span>
-              </div>
-            ) : (
-              <div className="pd-table-wrap">
-                <table className="pd-table">
-                  <thead>
-                    <tr>
-                      <th scope="col">Delivery / Resident</th>
-                      <th scope="col">Destination</th>
-                      <th scope="col">Volume</th>
-                      <th scope="col">Status &amp; Progress</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {tankerQueue.slice(0, 6).map((item) => {
-                      const prog = getTankerProgress(item)
-                      const isYou = item.id === userTankerId
-                      return (
-                        <tr key={item.id} className="pd-row">
-                          <td>
-                            <span className="pd-row-name">
-                              {item.queuePosition ? `Route #${item.queuePosition}: ` : ''}
-                              {item.name}
-                              {isYou ? ' (You)' : ''}
-                            </span>
-                          </td>
-                          <td className="pd-row-desc" title={item.address}>
-                            {item.area}
-                          </td>
-                          <td style={{ whiteSpace: 'nowrap', fontWeight: 600, color: 'var(--ink)' }}>
-                            {item.size.toLocaleString()} gal
-                          </td>
-                          <td className="pd-delivery-progress-cell">
-                            <div className="pd-progress-meta">
-                              <span className="pd-progress-label">{prog.label}</span>
-                              {item.status !== 'Delivered' ? (
-                                <button
-                                  type="button"
-                                  className="pd-tanker-action-btn"
-                                  disabled={busy}
-                                  onClick={() =>
-                                    void runAction(
-                                      () => cycleTankerStatus(item.id),
-                                      `Tanker status updated for ${item.area}`,
-                                    )
-                                  }
-                                >
-                                  {item.status === 'Queued' ? 'Dispatch' : 'Deliver'}
-                                </button>
-                              ) : (
-                                <span className="pd-progress-pct">{prog.pct}%</span>
-                              )}
-                            </div>
-                            <div className="pd-progress-track">
-                              <div
-                                className={`pd-progress-fill ${prog.cls}`}
-                                style={{ width: `${prog.pct}%` }}
-                              />
-                            </div>
-                          </td>
-                        </tr>
-                      )
-                    })}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </section>
-
-          <section className="pd-panel">
-            <div className="pd-panel-head" style={{ marginBlockEnd: 10 }}>
-              <div>
-                <h2 className="pd-panel-title">Action Status</h2>
-                <p className="pd-panel-sub">Resolution Progress</p>
-              </div>
-              <button
-                type="button"
+            <section className="pd-panel pd-panel-donut">
+              <div className="pd-panel-head" style={{ marginBlockEnd: 10 }}>
+                <div>
+                  <h2 className="pd-panel-title">Action Status</h2>
+                  <p className="pd-panel-sub">Resolution Progress</p>
+                </div>
+                <button
+                  type="button"
                 className="pd-map-pill"
                 disabled={busy}
                 onClick={() =>
@@ -834,7 +805,8 @@ export default function DashboardPage() {
               inProgressCount={reportCounts.inProgressCount}
               fixedCount={reportCounts.fixedCount}
             />
-          </section>
+            </section>
+          </div>
         </div>
       </div>
     </main>

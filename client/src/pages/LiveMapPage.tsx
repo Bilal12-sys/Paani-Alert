@@ -1,20 +1,26 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
 import { gsap } from 'gsap'
-import { FiLogOut, FiMapPin, FiPlus, FiTruck, FiUser, FiX } from 'react-icons/fi'
+import {
+  FiCheck,
+  FiCompass,
+  FiCrosshair,
+  FiLayers,
+  FiMapPin,
+  FiPlus,
+  FiSliders,
+  FiX,
+} from 'react-icons/fi'
 import { toast } from 'sonner'
-import KarachiMap from '../components/KarachiMap'
-import MapFilterBar from '../components/MapFilterBar'
-import MapLegend from '../components/MapLegend'
-import MapSearchBox from '../components/MapSearchBox'
-import QuickStatsCard from '../components/QuickStatsCard'
+import KarachiMap, { MAP_TILE_LAYERS } from '../components/KarachiMap'
 import ReportDetailCard from '../components/ReportDetailCard'
 import ReportDetailsDialog from '../components/ReportDetailsDialog'
 import ReportModal from '../components/ReportModal'
 import { useAppData } from '../context/AppDataContext'
 import { useAuth } from '../context/AuthContext'
+import { KARACHI_CENTER } from '../data/areas'
 import { reverseGeocode } from '../services/geocoding'
-import type { KarachiArea, Report, ReportStatus } from '../types'
+import type { MapLayerKey, Report, ReportStatus } from '../types'
 
 interface ClickedSpotInfo {
   lat: number
@@ -70,25 +76,30 @@ async function fetchNearbyPlaceInfo(lat: number, lng: number): Promise<{ summary
   }
 }
 
-function getInitials(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean)
-  if (!parts.length) return 'U'
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase()
-  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase()
+interface LiveMapPageProps {
+  externalFocus?: {
+    lat: number
+    lng: number
+    zoom?: number
+    reportId?: string | null
+    key: number
+  } | null
 }
 
-export default function LiveMapPage() {
-  const { reports, reportCounts, pendingTankerCount, updateReportStatus } = useAppData()
-  const { user, isAdmin, logout } = useAuth()
+export default function LiveMapPage({ externalFocus = null }: LiveMapPageProps) {
+  const { reports, reportCounts, updateReportStatus } = useAppData()
+  const { user } = useAuth()
   const location = useLocation()
-  const navigate = useNavigate()
   const rootRef = useRef<HTMLElement>(null)
-  const avatarWrapRef = useRef<HTMLDivElement>(null)
-  const popupRef = useRef<HTMLDivElement>(null)
-  const [profileMenuOpen, setProfileMenuOpen] = useState(false)
+  const quickActionPopRef = useRef<HTMLDivElement>(null)
+  const layerWrapRef = useRef<HTMLDivElement>(null)
+  const layerPopRef = useRef<HTMLDivElement>(null)
+
+  const [layer, setLayer] = useState<MapLayerKey>('light')
+  const [layerMenuOpen, setLayerMenuOpen] = useState(false)
+  const [quickActionsOpen, setQuickActionsOpen] = useState(false)
 
   const [statusFilter, setStatusFilter] = useState<'All' | ReportStatus>('All')
-  const [searchQuery, setSearchQuery] = useState('')
   const [selectedId, setSelectedId] = useState<string | null>(() => {
     const stateId = (location.state as { selectedReportId?: string } | null)?.selectedReportId
     return stateId ?? null
@@ -103,83 +114,86 @@ export default function LiveMapPage() {
   )
   const [userCoords, setUserCoords] = useState<{ lat: number; lng: number } | null>(null)
 
-  // Animate mobile map avatar popup opening + outside click close
+  // Respond to global search bar selections from any page
   useEffect(() => {
-    const popup = popupRef.current
-    if (!profileMenuOpen || !popup) return
-
-    const mm = gsap.matchMedia()
-    mm.add('(prefers-reduced-motion: no-preference)', () => {
-      const tl = gsap.timeline({ defaults: { ease: 'power3.out' } })
-      tl.fromTo(
-        popup,
-        { opacity: 0, y: -12, scale: 0.9 },
-        { opacity: 1, y: 0, scale: 1, duration: 0.28, ease: 'back.out(1.7)', clearProps: 'transform' },
-      ).fromTo(
-        popup.querySelectorAll('.avatar-popup-head, .avatar-popup-divider, .avatar-popup-actions > button'),
-        { y: 8, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.22, stagger: 0.045, clearProps: 'transform,opacity' },
-        '-=0.14',
-      )
+    if (!externalFocus) return
+    setClickedSpot(null)
+    setSelectedId(externalFocus.reportId ?? null)
+    setFlyTarget({
+      lat: externalFocus.lat,
+      lng: externalFocus.lng,
+      zoom: externalFocus.zoom ?? 15,
+      key: externalFocus.key,
     })
-    return () => mm.revert()
-  }, [profileMenuOpen])
+  }, [externalFocus])
 
-  useEffect(() => {
-    if (!profileMenuOpen) return
-    const handleOutside = (event: MouseEvent) => {
-      if (avatarWrapRef.current && !avatarWrapRef.current.contains(event.target as Node)) {
-        setProfileMenuOpen(false)
-      }
-    }
-    const handleKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setProfileMenuOpen(false)
-    }
-    document.addEventListener('mousedown', handleOutside)
-    document.addEventListener('keydown', handleKey)
-    return () => {
-      document.removeEventListener('mousedown', handleOutside)
-      document.removeEventListener('keydown', handleKey)
-    }
-  }, [profileMenuOpen])
-
-  // Choreographed GSAP entrance for floating map HUD widgets
+  // Choreographed GSAP entrance for floating map bottom dock
   useEffect(() => {
     const el = rootRef.current
     if (!el) return
 
     const mm = gsap.matchMedia()
     mm.add('(prefers-reduced-motion: no-preference)', () => {
-      const tl = gsap.timeline({ defaults: { ease: 'power3.out' } })
-      tl.fromTo(
-        el.querySelectorAll('.map-search-wrap, .map-filter-dock'),
-        { y: -18, opacity: 0, scale: 0.96 },
-        { y: 0, opacity: 1, scale: 1, duration: 0.48, stagger: 0.08, clearProps: 'transform,opacity' },
+      gsap.fromTo(
+        el.querySelectorAll('.map-bottom-dock > *'),
+        { y: 24, opacity: 0, scale: 0.94 },
+        { y: 0, opacity: 1, scale: 1, duration: 0.52, stagger: 0.07, ease: 'back.out(1.45)', clearProps: 'transform,opacity' },
       )
-        .fromTo(
-          el.querySelectorAll('.map-controls-dock'),
-          { x: -18, opacity: 0 },
-          { x: 0, opacity: 1, duration: 0.42, clearProps: 'transform,opacity' },
-          '-=0.3',
-        )
-        .fromTo(
-          el.querySelectorAll('.quick-stats-card, .map-bottom-right, .map-empty-card'),
-          { y: 22, opacity: 0, scale: 0.95 },
-          {
-            y: 0,
-            opacity: 1,
-            scale: 1,
-            duration: 0.5,
-            stagger: 0.08,
-            ease: 'back.out(1.35)',
-            clearProps: 'transform,opacity',
-          },
-          '-=0.28',
-        )
     })
 
     return () => mm.revert()
   }, [])
+
+  // Animate top-center Quick Actions bar opening
+  useEffect(() => {
+    const el = quickActionPopRef.current
+    if (!quickActionsOpen || !el) return
+
+    const mm = gsap.matchMedia()
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      const tl = gsap.timeline({ defaults: { ease: 'power3.out' } })
+      tl.fromTo(
+        el,
+        { y: -18, opacity: 0, scale: 0.92 },
+        { y: 0, opacity: 1, scale: 1, duration: 0.34, ease: 'back.out(1.7)', clearProps: 'transform' },
+      ).fromTo(
+        el.querySelectorAll('.quick-action-chip'),
+        { y: -6, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.24, stagger: 0.04, clearProps: 'transform,opacity' },
+        '-=0.18',
+      )
+    })
+
+    return () => mm.revert()
+  }, [quickActionsOpen])
+
+  // Animate map layer popover
+  useEffect(() => {
+    const el = layerPopRef.current
+    if (!layerMenuOpen || !el) return
+
+    const mm = gsap.matchMedia()
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      gsap.fromTo(
+        el,
+        { y: 10, opacity: 0, scale: 0.94 },
+        { y: 0, opacity: 1, scale: 1, duration: 0.24, ease: 'back.out(1.7)', clearProps: 'transform' },
+      )
+    })
+    return () => mm.revert()
+  }, [layerMenuOpen])
+
+  // Close layer popover on outside click
+  useEffect(() => {
+    if (!layerMenuOpen) return
+    const handleOutside = (event: MouseEvent) => {
+      if (layerWrapRef.current && !layerWrapRef.current.contains(event.target as Node)) {
+        setLayerMenuOpen(false)
+      }
+    }
+    document.addEventListener('mousedown', handleOutside)
+    return () => document.removeEventListener('mousedown', handleOutside)
+  }, [layerMenuOpen])
 
   const filteredReports = useMemo(() => {
     return reports.filter((report) => {
@@ -215,12 +229,6 @@ export default function LiveMapPage() {
     flyTo(report.lat, report.lng, 15)
   }
 
-  const handleSelectArea = (area: KarachiArea) => {
-    setClickedSpot(null)
-    flyTo(area.lat, area.lng, 14)
-    toast.success(`Centered map on ${area.name}`)
-  }
-
   const handleLocateMe = () => {
     if (!navigator.geolocation) {
       toast.error('Geolocation is not supported on this browser.')
@@ -241,8 +249,15 @@ export default function LiveMapPage() {
     )
   }
 
+  const handleResetView = () => {
+    setSelectedId(null)
+    setClickedSpot(null)
+    flyTo(KARACHI_CENTER[0], KARACHI_CENTER[1], 12)
+  }
+
   const handleMapClick = async (coords: { lat: number; lng: number }) => {
     setSelectedId(null)
+    setLayerMenuOpen(false)
     setClickedSpot({
       lat: coords.lat,
       lng: coords.lng,
@@ -297,120 +312,71 @@ export default function LiveMapPage() {
       <KarachiMap
         reports={filteredReports}
         selected={selectedReport}
+        layer={layer}
         flyTarget={flyTarget}
         clickedSpot={clickedSpot ? { lat: clickedSpot.lat, lng: clickedSpot.lng } : null}
         userLocation={userLocationPin}
         onSelect={handleSelectReport}
         onMapClick={handleMapClick}
-        onLocateMe={handleLocateMe}
       />
 
-      <div className="map-top-bar">
-        <div className="map-top-search-row">
-          <MapSearchBox
-            query={searchQuery}
-            onQueryChange={setSearchQuery}
-            reports={reports}
-            onSelectArea={handleSelectArea}
-            onSelectReport={handleSelectReport}
-            onSelectLocation={(place) => {
-              setSelectedId(null)
-              setClickedSpot(null)
-              flyTo(place.lat, place.lng, 15)
-              setSearchQuery(place.label)
-              toast.success(`Centered map on ${place.label}`)
-            }}
-          />
+      {/* Top-center animated Quick Action filter bar */}
+      {quickActionsOpen && (
+        <div
+          ref={quickActionPopRef}
+          className="quick-action-top-center"
+          role="toolbar"
+          aria-label="Quick filter actions"
+        >
+          <button
+            type="button"
+            aria-pressed={statusFilter === 'All'}
+            className={`quick-action-chip all ${statusFilter === 'All' ? 'active' : ''}`}
+            onClick={() => handleStatusFilter('All')}
+          >
+            All <span className="qa-count">{reportCounts.total}</span>
+          </button>
 
-          {user && (
-            <div ref={avatarWrapRef} className="map-mobile-avatar-wrap">
-              <button
-                type="button"
-                className={`header-avatar-btn ${profileMenuOpen ? 'open' : ''}`}
-                aria-label="Open account menu"
-                aria-expanded={profileMenuOpen}
-                aria-haspopup="true"
-                onClick={() => setProfileMenuOpen((prev) => !prev)}
-              >
-                {user.avatarUrl ? (
-                  <img src={user.avatarUrl} alt={user.name} className="header-avatar-img" />
-                ) : (
-                  <span className="header-avatar-fallback">{getInitials(user.name)}</span>
-                )}
-              </button>
+          <button
+            type="button"
+            aria-pressed={statusFilter === 'New'}
+            className={`quick-action-chip new ${statusFilter === 'New' ? 'active' : ''}`}
+            onClick={() => handleStatusFilter('New')}
+          >
+            <span className="qa-dot new" aria-hidden="true" />
+            New <span className="qa-count">{reportCounts.newCount}</span>
+          </button>
 
-              {profileMenuOpen && (
-                <div ref={popupRef} className="avatar-popup" role="menu" aria-label="User menu">
-                  <div className="avatar-popup-head">
-                    <div className="avatar-popup-ring">
-                      {user.avatarUrl ? (
-                        <img src={user.avatarUrl} alt={user.name} className="avatar-popup-img" />
-                      ) : (
-                        <span className="avatar-popup-fallback">{getInitials(user.name)}</span>
-                      )}
-                    </div>
-                    <div className="avatar-popup-identity">
-                      <strong className="avatar-popup-name">{user.name}</strong>
-                      <span className="avatar-popup-role">{isAdmin ? 'Admin' : 'Citizen'}</span>
-                    </div>
-                  </div>
-                  <div className="avatar-popup-divider" aria-hidden="true" />
-                  <div className="avatar-popup-actions">
-                    <button
-                      type="button"
-                      role="menuitem"
-                      className="avatar-popup-item"
-                      onClick={() => {
-                        setProfileMenuOpen(false)
-                        navigate('/profile')
-                      }}
-                    >
-                      <FiUser aria-hidden="true" />
-                      View Profile
-                    </button>
+          <button
+            type="button"
+            aria-pressed={statusFilter === 'In progress'}
+            className={`quick-action-chip progress ${statusFilter === 'In progress' ? 'active' : ''}`}
+            onClick={() => handleStatusFilter('In progress')}
+          >
+            <span className="qa-dot progress" aria-hidden="true" />
+            In Progress <span className="qa-count">{reportCounts.inProgressCount}</span>
+          </button>
 
-                    {isAdmin && (
-                      <button
-                        type="button"
-                        role="menuitem"
-                        className="avatar-popup-item"
-                        onClick={() => {
-                          setProfileMenuOpen(false)
-                          navigate('/queue')
-                        }}
-                      >
-                        <FiTruck aria-hidden="true" />
-                        Tanker Queue
-                      </button>
-                    )}
+          <button
+            type="button"
+            aria-pressed={statusFilter === 'Fixed'}
+            className={`quick-action-chip fixed ${statusFilter === 'Fixed' ? 'active' : ''}`}
+            onClick={() => handleStatusFilter('Fixed')}
+          >
+            <span className="qa-dot fixed" aria-hidden="true" />
+            Fixed <span className="qa-count">{reportCounts.fixedCount}</span>
+          </button>
 
-                    <button
-                      type="button"
-                      role="menuitem"
-                      className="avatar-popup-logout"
-                      onClick={() => {
-                        setProfileMenuOpen(false)
-                        logout()
-                        toast.info('Signed out')
-                        navigate('/auth', { replace: true })
-                      }}
-                    >
-                      <FiLogOut aria-hidden="true" />
-                      Log Out
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
+          <button
+            type="button"
+            className="quick-action-close"
+            aria-label="Close quick actions"
+            onClick={() => setQuickActionsOpen(false)}
+          >
+            <FiX aria-hidden="true" />
+          </button>
         </div>
-
-        <MapFilterBar
-          counts={reportCounts}
-          statusFilter={statusFilter}
-          onStatusFilter={handleStatusFilter}
-        />
-      </div>
+      )}
 
       {clickedSpot && !selectedReport && (
         <aside className="map-spot-card" aria-label="Selected map location">
@@ -458,46 +424,95 @@ export default function LiveMapPage() {
         </aside>
       )}
 
-      {selectedReport ? (
+      {selectedReport && (
         <ReportDetailCard
           report={selectedReport}
           onClose={() => setSelectedId(null)}
           onUpdateStatus={handleUpdateStatus}
           onViewDetails={(report) => setDetailsReportId(report.id)}
         />
-      ) : (
-        !clickedSpot &&
-        reports.length === 0 && (
-          <aside className="map-empty-card" aria-label="No reports yet">
-            <span className="empty-icon-circle">
-              <FiMapPin aria-hidden="true" />
-            </span>
-            <div className="map-empty-copy">
-              <strong>No reports pinned yet</strong>
-              <span>Tap below to add the first Karachi water leak or flood report.</span>
-            </div>
-            <button
-              type="button"
-              className="btn-primary map-empty-btn"
-              onClick={() => openQuickReport()}
-            >
-              <FiPlus aria-hidden="true" />
-              Add First Report
-            </button>
-          </aside>
-        )
       )}
 
-      <QuickStatsCard
-        activeReports={reportCounts.activeCount}
-        pendingTankers={pendingTankerCount}
-        resolvedCount={reportCounts.fixedCount}
-      />
+      {/* Floating bottom dock: Quick Action | Report BTN | Map Options (no + / -) */}
+      <div className="map-bottom-dock">
+        <button
+          type="button"
+          className={`dock-quick-action-btn ${quickActionsOpen ? 'active' : ''}`}
+          aria-expanded={quickActionsOpen}
+          onClick={() => setQuickActionsOpen((prev) => !prev)}
+        >
+          <FiSliders aria-hidden="true" />
+          <span>Quick Action</span>
+          {statusFilter !== 'All' && (
+            <span className={`dock-filter-badge ${statusFilter.toLowerCase().replace(/\s+/g, '-')}`}>
+              {statusFilter}
+            </span>
+          )}
+        </button>
 
-      <MapLegend
-        showCta={reports.length > 0}
-        onReportClick={() => openQuickReport()}
-      />
+        <button
+          type="button"
+          className="btn-primary dock-report-btn"
+          onClick={() => openQuickReport()}
+        >
+          <FiPlus aria-hidden="true" />
+          <span>Report Issue</span>
+        </button>
+
+        <div ref={layerWrapRef} className="dock-map-options">
+          <button
+            type="button"
+            className="dock-opt-btn"
+            aria-label="Go to my location"
+            title="Go to my location"
+            onClick={handleLocateMe}
+          >
+            <FiCrosshair aria-hidden="true" />
+          </button>
+
+          <button
+            type="button"
+            className={`dock-opt-btn ${layerMenuOpen ? 'active' : ''}`}
+            aria-label="Switch map layers"
+            title="Map layers"
+            aria-expanded={layerMenuOpen}
+            onClick={() => setLayerMenuOpen((prev) => !prev)}
+          >
+            <FiLayers aria-hidden="true" />
+          </button>
+
+          <button
+            type="button"
+            className="dock-opt-btn"
+            aria-label="Reset map view to Karachi"
+            title="Reset view"
+            onClick={handleResetView}
+          >
+            <FiCompass aria-hidden="true" />
+          </button>
+
+          {layerMenuOpen && (
+            <div ref={layerPopRef} className="dock-layer-popover" role="menu" aria-label="Base map layer">
+              {(Object.keys(MAP_TILE_LAYERS) as MapLayerKey[]).map((key) => (
+                <button
+                  key={key}
+                  type="button"
+                  role="menuitemradio"
+                  aria-checked={layer === key}
+                  className={`layer-option ${layer === key ? 'active' : ''}`}
+                  onClick={() => {
+                    setLayer(key)
+                    setLayerMenuOpen(false)
+                  }}
+                >
+                  <span>{MAP_TILE_LAYERS[key].label}</span>
+                  {layer === key && <FiCheck aria-hidden="true" />}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
 
       <ReportDetailsDialog
         report={detailsReport}

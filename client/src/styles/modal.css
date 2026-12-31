@@ -29,7 +29,23 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .app-dialog[open] {
-    animation: dialog-pop 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    animation: dialog-pop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .quick-report-dialog[open] {
+    animation: quick-report-rise-in 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  .quick-report-dialog[open]::backdrop {
+    animation: quick-backdrop-in 0.32s ease forwards;
+  }
+
+  .quick-report-dialog.is-closing {
+    animation: quick-report-drop-out 0.28s cubic-bezier(0.4, 0, 1, 1) forwards;
+  }
+
+  .quick-report-dialog.is-closing::backdrop {
+    animation: quick-backdrop-out 0.28s ease forwards;
   }
 }
 
@@ -41,6 +57,115 @@
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes quick-report-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(48px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes quick-report-drop-out {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(46px) scale(0.96);
+  }
+}
+
+@keyframes quick-backdrop-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes quick-backdrop-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+.app-dialog-wide {
+  width: min(760px, calc(100vw - 28px));
+}
+
+.quick-report-dialog {
+  margin: auto;
+  border-radius: 22px;
+  border: 1px solid var(--line);
+  box-shadow: 0 24px 64px rgba(17, 42, 48, 0.18);
+}
+
+.quick-report-title-row {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.quick-report-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.quick-report-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  align-items: stretch;
+}
+
+.quick-report-col {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.quick-report-desc-field {
+  flex: 1;
+}
+
+.quick-report-desc-field .field-textarea {
+  flex: 1;
+  min-height: 112px;
+}
+
+.quick-report-img-drop {
+  padding: 12px;
+}
+
+.quick-report-footer {
+  justify-content: space-between;
+}
+
+.quick-report-btns {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+@media (max-width: 680px) {
+  .quick-report-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .quick-report-footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .quick-report-btns {
+    justify-content: flex-end;
   }
 }
 

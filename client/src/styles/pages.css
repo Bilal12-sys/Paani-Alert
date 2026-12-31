@@ -1,9 +1,196 @@
-/* Secondary routes: Report an Issue, Water Tanker Queue, and About */
+/* Secondary routes: full-width edge-to-edge screen fit (no wasted side space) */
 .page-container {
   flex: 1;
-  inline-size: min(1200px, calc(100% - 36px));
-  margin-inline: auto;
-  padding-block: clamp(28px, 4vw, 44px) 56px;
+  inline-size: 100%;
+  max-inline-size: none;
+  margin: 0;
+  padding: 18px 20px 24px;
+}
+
+/* Full-canvas zero-box layout filling full width with natural smooth scrolling */
+.canvas-fit-page {
+  flex: 1;
+  width: 100%;
+  min-height: calc(100dvh - 66px);
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+
+.app-shell.no-header:not(.is-map-view) {
+  min-height: 100dvh;
+  overflow-y: auto;
+}
+
+.canvas-report-grid,
+.canvas-tanker-grid {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+}
+
+.canvas-tanker-grid {
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+}
+
+.canvas-col {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 22px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.canvas-col-left {
+  border-right: 1px solid var(--line);
+}
+
+.canvas-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.canvas-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.canvas-section-head small {
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.canvas-section-title {
+  margin: 0;
+  padding-bottom: 6px;
+  border-bottom: 1.5px solid var(--line);
+  font-size: 13.5px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.canvas-page-title {
+  margin: 0;
+  font-size: clamp(22px, 2.2vw, 28px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+
+.canvas-page-sub {
+  margin: 2px 0 0;
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.canvas-map-section {
+  flex: 1;
+  min-height: 0;
+}
+
+.canvas-map-wrap {
+  flex: 1;
+  min-height: 180px;
+  display: flex;
+}
+
+.canvas-map-wrap .mini-map-wrap,
+.canvas-map-wrap .report-location-map {
+  height: 100%;
+  min-height: 180px;
+  border-radius: 14px;
+}
+
+.canvas-upload-section {
+  flex: 1.1;
+  min-height: 0;
+}
+
+.canvas-big-drop {
+  flex: 1;
+  width: 100%;
+  min-height: 160px;
+  padding: 16px;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  border-radius: 16px;
+  background: var(--surface);
+}
+
+.canvas-big-preview {
+  width: 100%;
+  height: 100%;
+  max-height: 240px;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+}
+
+.canvas-desc-section {
+  flex: 0.9;
+  min-height: 0;
+}
+
+.canvas-desc-input {
+  flex: 1;
+  min-height: 96px;
+  resize: none;
+  border-radius: 14px;
+}
+
+.canvas-submit-btn {
+  flex: none;
+  margin-top: auto;
+  width: 100%;
+  padding-block: 14px;
+  border-radius: 14px;
+  font-size: 14.5px;
+  font-weight: 800;
+}
+
+.canvas-table-fill {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  border-radius: var(--radius-lg);
+}
+
+@media (max-width: 959px) {
+  .canvas-report-grid,
+  .canvas-tanker-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .canvas-col {
+    padding: 14px 14px;
+  }
+
+  .canvas-col-left {
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .canvas-map-wrap,
+  .canvas-map-wrap .mini-map-wrap {
+    min-height: 240px;
+  }
+
+  .canvas-table-fill {
+    max-height: 360px;
+  }
 }
 
 .page-header {

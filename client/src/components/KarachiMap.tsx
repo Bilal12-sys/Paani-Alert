@@ -1,11 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo } from 'react'
 import L from 'leaflet'
 import { MapContainer, Marker, TileLayer, useMap, useMapEvents } from 'react-leaflet'
-import { FiCheck, FiCrosshair, FiLayers, FiMinus, FiPlus } from 'react-icons/fi'
 import { KARACHI_CENTER } from '../data/areas'
 import type { IssueType, MapLayerKey, Report, ReportStatus } from '../types'
 
-const TILE_LAYERS: Record<
+export const MAP_TILE_LAYERS: Record<
   MapLayerKey,
   { label: string; url: string; attribution: string; className?: string }
 > = {
@@ -133,116 +132,28 @@ function MapClickListener({
   return null
 }
 
-function MapControls({
-  layer,
-  onLayerChange,
-  onLocateMe,
-}: {
-  layer: MapLayerKey
-  onLayerChange: (layer: MapLayerKey) => void
-  onLocateMe?: () => void
-}) {
-  const map = useMap()
-  const [menuOpen, setMenuOpen] = useState(false)
-  const containerRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    const el = containerRef.current
-    if (!el) return
-    L.DomEvent.disableClickPropagation(el)
-    L.DomEvent.disableScrollPropagation(el)
-  }, [])
-
-  return (
-    <div ref={containerRef} className="map-controls-dock">
-      <div className="map-control-group">
-        <button
-          type="button"
-          className="map-control-btn"
-          aria-label="Zoom in"
-          onClick={() => map.zoomIn()}
-        >
-          <FiPlus aria-hidden="true" />
-        </button>
-        <button
-          type="button"
-          className="map-control-btn"
-          aria-label="Zoom out"
-          onClick={() => map.zoomOut()}
-        >
-          <FiMinus aria-hidden="true" />
-        </button>
-      </div>
-
-      {onLocateMe && (
-        <button
-          type="button"
-          className="map-control-btn map-layer-btn"
-          aria-label="Go to my location"
-          title="Go to my location"
-          onClick={onLocateMe}
-        >
-          <FiCrosshair aria-hidden="true" />
-        </button>
-      )}
-
-      <button
-        type="button"
-        className="map-control-btn map-layer-btn"
-        aria-label="Switch map layers"
-        aria-expanded={menuOpen}
-        onClick={() => setMenuOpen((prev) => !prev)}
-      >
-        <FiLayers aria-hidden="true" />
-      </button>
-
-      {menuOpen && (
-        <div className="layer-popover" role="menu" aria-label="Base map layer">
-          {(Object.keys(TILE_LAYERS) as MapLayerKey[]).map((key) => (
-            <button
-              key={key}
-              type="button"
-              role="menuitemradio"
-              aria-checked={layer === key}
-              className={`layer-option ${layer === key ? 'active' : ''}`}
-              onClick={() => {
-                onLayerChange(key)
-                setMenuOpen(false)
-              }}
-            >
-              <span>{TILE_LAYERS[key].label}</span>
-              {layer === key && <FiCheck aria-hidden="true" />}
-            </button>
-          ))}
-        </div>
-      )}
-    </div>
-  )
-}
-
 interface KarachiMapProps {
   reports: Report[]
   selected: Report | null
+  layer: MapLayerKey
   flyTarget: { lat: number; lng: number; zoom?: number; key?: number } | null
   clickedSpot?: { lat: number; lng: number } | null
   userLocation?: { lat: number; lng: number; name: string; color: string } | null
   onSelect: (report: Report) => void
   onMapClick?: (coords: { lat: number; lng: number }) => void
-  onLocateMe?: () => void
 }
 
 export default function KarachiMap({
   reports,
   selected,
+  layer,
   flyTarget,
   clickedSpot,
   userLocation,
   onSelect,
   onMapClick,
-  onLocateMe,
 }: KarachiMapProps) {
-  const [layer, setLayer] = useState<MapLayerKey>('light')
-  const activeLayer = TILE_LAYERS[layer]
+  const activeLayer = MAP_TILE_LAYERS[layer]
 
   const markers = useMemo(
     () =>
@@ -278,7 +189,6 @@ export default function KarachiMap({
       <MapResizeWatcher />
       <MapFlyController target={flyTarget} />
       <MapClickListener onMapClick={onMapClick} />
-      <MapControls layer={layer} onLayerChange={setLayer} onLocateMe={onLocateMe} />
 
       {clickedSpot && (
         <Marker position={[clickedSpot.lat, clickedSpot.lng]} icon={CLICKED_SPOT_ICON} />

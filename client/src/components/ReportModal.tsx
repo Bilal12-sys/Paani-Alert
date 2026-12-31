@@ -30,9 +30,11 @@ export default function ReportModal({
   onCreated,
 }: ReportModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
+  const closeTimerRef = useRef<number | null>(null)
   const navigate = useNavigate()
   const { addReport } = useAppData()
   const { isAuthenticated } = useAuth()
+  const [isClosing, setIsClosing] = useState(false)
 
   const [type, setType] = useState<IssueType>('Flooded street')
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null)
@@ -44,7 +46,6 @@ export default function ReportModal({
   const [isAnalyzing, setIsAnalyzing] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
-  // Only show nearest 3 areas when coordinates are known (falls back to top 3 defaults).
   const nearestAreas = useMemo(() => {
     if (coords) {
       return findNearestAreas(coords.lat, coords.lng, 3)
@@ -57,6 +58,11 @@ export default function ReportModal({
     if (!dialog) return
 
     if (open && !dialog.open) {
+      if (closeTimerRef.current) {
+        window.clearTimeout(closeTimerRef.current)
+        closeTimerRef.current = null
+      }
+      setIsClosing(false)
       dialog.showModal()
       if (initialCoords) {
         setCoords(initialCoords)
@@ -67,9 +73,33 @@ export default function ReportModal({
         requestLocation()
       }
     } else if (!open && dialog.open) {
+      setIsClosing(false)
       dialog.close()
     }
   }, [open, initialCoords])
+
+  useEffect(() => {
+    return () => {
+      if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current)
+    }
+  }, [])
+
+  const smoothClose = (after?: () => void) => {
+    const dialog = dialogRef.current
+    if (!dialog || !dialog.open || isClosing) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      dialog.close()
+      after?.()
+      return
+    }
+    setIsClosing(true)
+    closeTimerRef.current = window.setTimeout(() => {
+      setIsClosing(false)
+      dialog.close()
+      after?.()
+      closeTimerRef.current = null
+    }, 260)
+  }
 
   useEffect(() => {
     if (!photo) {
@@ -123,7 +153,6 @@ export default function ReportModal({
     setIsAnalyzing(true)
 
     try {
-      // Step 1: Gemini AI analyzes & structures the short description into a proper short report
       const ai = await analyzeReportApi({
         type,
         area: matchedArea.name,
@@ -142,7 +171,6 @@ export default function ReportModal({
           ? ai.issueDetected
           : `${type} near ${matchedArea.name.split(',')[0]}`
 
-      // Step 2: Save report to database (photo is optional)
       const newReport = await addReport({
         title,
         area: matchedArea.name,
@@ -157,7 +185,7 @@ export default function ReportModal({
       setPhoto(undefined)
       toast.success(`Report saved for ${newReport.area}`)
       onCreated(newReport)
-      dialogRef.current?.close()
+      smoothClose()
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Failed to submit report.')
     } finally {
@@ -169,19 +197,26 @@ export default function ReportModal({
   return (
     <dialog
       ref={dialogRef}
-      className="app-dialog"
+      className={`app-dialog app-dialog-wide quick-report-dialog ${isClosing ? 'is-closing' : ''}`}
       aria-labelledby="quick-report-title"
-      onClose={onClose}
+      onCancel={(event) => {
+        event.preventDefault()
+        smoothClose()
+      }}
+      onClose={() => {
+        setIsClosing(false)
+        onClose()
+      }}
       onClick={(event) => {
         if (event.target === event.currentTarget) {
-          event.currentTarget.close()
+          smoothClose()
         }
       }}
     >
       <div className="dialog-inner">
-        <div className="dialog-header">
-          <div>
-            <h2 id="quick-report-title">Quick Water Report</h2>
+        <div className="dialog-header quick-report-head">
+          <div className="quick-report-title-row">
+            <h2 id="quick-report-title">Quick Report</h2>
             <p className="dialog-subtitle">Pin an issue right onto the live Karachi map.</p>
           </div>
           <button
@@ -189,28 +224,9 @@ export default function ReportModal({
             className="dialog-close-btn"
             aria-label="Close report dialog"
             autoFocus
-            onClick={() => dialogRef.current?.close()}
+            onClick={() => smoothClose()}
           >
             <FiX aria-hidden="true" />
-          </button>
-        </div>
-
-        {/* Location status prompt */}
-        <div className={`location-prompt-bar ${locationStatus}`}>
-          <FiMapPin aria-hidden="true" />
-          <span>
-            {locationStatus === 'asking' && 'Asking for your live location to show nearest area...'}
-            {locationStatus === 'granted' && 'Location locked — showing your nearest Karachi areas.'}
-            {locationStatus === 'denied' && 'Location off — showing default Karachi areas.'}
-            {locationStatus === 'idle' && 'Enable location for accurate nearest-area matching.'}
-          </span>
-          <button
-            type="button"
-            className="location-prompt-btn"
-            onClick={requestLocation}
-          >
-            <FiCrosshair size={13} aria-hidden="true" />
-            {locationStatus === 'granted' ? 'Refresh' : 'Allow'}
           </button>
         </div>
 
@@ -225,105 +241,130 @@ export default function ReportModal({
           </div>
         )}
 
-        <form className="form-stack" onSubmit={handleSubmit}>
-          <label className="field-label">
-            Issue Type
-            <select
-              className="field-select base-select"
-              value={type}
-              onChange={(event) => setType(event.target.value as IssueType)}
-            >
-              <option value="Flooded street">Flooded street</option>
-              <option value="Water leak">Water leak</option>
-            </select>
-          </label>
+        <form className="quick-report-form" onSubmit={handleSubmit}>
+          <div className="quick-report-grid">
+            {/* Left column: Allow Location, Issue Type, Nearest Area */}
+            <div className="quick-report-col">
+              <div className={`location-prompt-bar ${locationStatus}`}>
+                <FiMapPin aria-hidden="true" />
+                <span>
+                  {locationStatus === 'asking' && 'Finding your live location…'}
+                  {locationStatus === 'granted' && 'Location locked — nearest areas ready.'}
+                  {locationStatus === 'denied' && 'Location off — default Karachi areas.'}
+                  {locationStatus === 'idle' && 'Allow location for accurate pinning.'}
+                </span>
+                <button
+                  type="button"
+                  className="location-prompt-btn"
+                  onClick={requestLocation}
+                >
+                  <FiCrosshair size={13} aria-hidden="true" />
+                  {locationStatus === 'granted' ? 'Refresh' : 'Allow'}
+                </button>
+              </div>
 
-          <label className="field-label">
-            Nearest Area / Neighborhood
-            <select
-              className="field-select base-select"
-              value={area}
-              onChange={(event) => setArea(event.target.value)}
-            >
-              {nearestAreas.map((item) => (
-                <option key={item.name} value={item.name}>
-                  {item.distanceKm !== null
-                    ? `${item.name} (${item.distanceKm.toFixed(1)} km away)`
-                    : item.name}
-                </option>
-              ))}
-            </select>
-          </label>
+              <label className="field-label">
+                Issue Type
+                <select
+                  className="field-select base-select"
+                  value={type}
+                  onChange={(event) => setType(event.target.value as IssueType)}
+                >
+                  <option value="Flooded street">Flooded street</option>
+                  <option value="Water leak">Water leak</option>
+                </select>
+              </label>
 
-          <label className="field-label">
-            Short Description
-            <textarea
-              className="field-textarea"
-              rows={3}
-              required
-              placeholder="Write anything about the leak or flooded street..."
-              value={description}
-              onChange={(event) => setDescription(event.target.value)}
-            />
-          </label>
+              <label className="field-label">
+                Nearest Area / Neighborhood
+                <select
+                  className="field-select base-select"
+                  value={area}
+                  onChange={(event) => setArea(event.target.value)}
+                >
+                  {nearestAreas.map((item) => (
+                    <option key={item.name} value={item.name}>
+                      {item.distanceKm !== null
+                        ? `${item.name} (${item.distanceKm.toFixed(1)} km away)`
+                        : item.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
 
-          <div className="field-label">
-            <span>Photo <em className="field-optional">(optional)</em></span>
-            <label className={`styled-photo-drop ${photoPreview ? 'has-photo' : ''}`}>
-              <input
-                type="file"
-                accept="image/*"
-                className="sr-only"
-                onChange={(event) => setPhoto(event.target.files?.[0])}
-              />
-              {photoPreview ? (
-                <div className="styled-photo-preview">
-                  <img src={photoPreview} alt="Selected report preview" />
-                  <span>{photo?.name}</span>
-                </div>
-              ) : (
-                <div className="styled-photo-empty">
-                  <span className="styled-photo-icon">
-                    <FiCamera aria-hidden="true" />
-                  </span>
-                  <strong>Choose a photo</strong>
-                  <span>PNG, JPG or WEBP — optional</span>
-                </div>
-              )}
-            </label>
+            {/* Right column: Description + Image */}
+            <div className="quick-report-col">
+              <label className="field-label quick-report-desc-field">
+                Description
+                <textarea
+                  className="field-textarea"
+                  rows={4}
+                  required
+                  placeholder="Write a short description of the leak or flooded street..."
+                  value={description}
+                  onChange={(event) => setDescription(event.target.value)}
+                />
+              </label>
+
+              <div className="field-label">
+                <span>Photo <em className="field-optional">(optional)</em></span>
+                <label className={`styled-photo-drop quick-report-img-drop ${photoPreview ? 'has-photo' : ''}`}>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="sr-only"
+                    onChange={(event) => setPhoto(event.target.files?.[0])}
+                  />
+                  {photoPreview ? (
+                    <div className="styled-photo-preview">
+                      <img src={photoPreview} alt="Selected report preview" />
+                      <span>{photo?.name}</span>
+                    </div>
+                  ) : (
+                    <div className="styled-photo-empty">
+                      <span className="styled-photo-icon">
+                        <FiCamera aria-hidden="true" />
+                      </span>
+                      <strong>Upload Photo</strong>
+                      <span>PNG, JPG or WEBP</span>
+                    </div>
+                  )}
+                </label>
+              </div>
+            </div>
           </div>
 
-          <div className="dialog-hint">
-            <FiShield aria-hidden="true" />
-            Need to pinpoint on the full map?
-            <button
-              type="button"
-              className="dialog-inline-link"
-              onClick={() => {
-                dialogRef.current?.close()
-                navigate('/report')
-              }}
-            >
-              Open full form
-            </button>
-          </div>
+          <div className="dialog-actions quick-report-footer">
+            <div className="dialog-hint">
+              <FiShield aria-hidden="true" />
+              <span>Need to pinpoint on the full map?</span>
+              <button
+                type="button"
+                className="dialog-inline-link"
+                onClick={() => smoothClose(() => navigate('/report'))}
+              >
+                Open full form
+              </button>
+            </div>
 
-          <div className="dialog-actions">
-            <button
-              type="button"
-              className="btn-secondary"
-              onClick={() => dialogRef.current?.close()}
-            >
-              Cancel
-            </button>
-            <button type="submit" className="btn-primary" disabled={isSubmitting}>
-              {isAnalyzing
-                ? 'Analyzing with Gemini...'
-                : isSubmitting
-                  ? 'Saving...'
-                  : 'Add to Live Map'}
-              <FiArrowUpRight aria-hidden="true" />
-            </button>
+            <div className="quick-report-btns">
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={() => smoothClose()}
+              >
+                Cancel
+              </button>
+              <button type="submit" className="btn-primary" disabled={isSubmitting}>
+                {isAnalyzing
+                  ? 'Analyzing...'
+                  : isSubmitting
+                    ? 'Saving...'
+                    : 'Add to Live Map'}
+                <FiArrowUpRight aria-hidden="true" />
+              </button>
+            </div>
           </div>
         </form>
       </div>
