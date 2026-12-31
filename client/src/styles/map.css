@@ -1430,54 +1430,87 @@
     font-size: 11.5px;
   }
 
-  .map-bottom-dock {
-    left: 10px;
-    right: 10px;
-    bottom: max(12px, env(safe-area-inset-bottom));
-    grid-template-columns: auto 1fr auto;
-    gap: 8px;
+  /* Centered search bar over blurred white backdrop when active on mobile */
+  .map-search-wrap.is-focused {
+    position: fixed;
+    top: max(18px, env(safe-area-inset-top));
+    left: 14px;
+    right: 14px;
+    width: auto;
+    max-width: none;
+    z-index: 660;
+    transform: none;
   }
 
+  .map-bottom-dock {
+    position: static;
+    pointer-events: none;
+  }
+
+  /* Quick Action sits cleanly on bottom-left above BottomNav */
   .dock-quick-action-btn {
+    position: fixed;
+    left: 12px;
+    bottom: calc(96px + env(safe-area-inset-bottom));
+    z-index: 470;
     height: 44px;
-    padding: 0 12px;
-    font-size: 12px;
+    padding: 0 13px;
+    font-size: 12.5px;
     border-radius: 14px;
   }
 
   .dock-quick-action-btn span {
-    display: none;
+    display: inline;
   }
 
   .dock-filter-badge {
     display: none;
   }
 
+  /* Report pill sits cleanly on bottom-right above BottomNav */
   .dock-report-btn {
+    position: fixed;
+    right: 12px;
+    bottom: calc(96px + env(safe-area-inset-bottom));
+    z-index: 470;
     height: 44px;
+    width: auto;
+    margin: 0;
     font-size: 13px;
-    border-radius: 14px;
-    padding-inline: 12px;
+    border-radius: 999px;
+    padding-inline: 18px;
   }
 
+  /* Map Options sit vertically right below the top-right Profile circle */
   .dock-map-options {
-    height: 44px;
-    padding: 3px;
+    position: fixed;
+    top: calc(max(10px, env(safe-area-inset-top)) + 52px);
+    right: 10px;
+    z-index: 470;
+    height: auto;
+    flex-direction: column;
+    padding: 4px;
     border-radius: 14px;
-    gap: 2px;
+    gap: 4px;
   }
 
   .dock-opt-btn {
-    width: 34px;
+    width: 36px;
     height: 36px;
     font-size: 16px;
   }
 
+  .dock-layer-popover {
+    top: 0;
+    bottom: auto;
+    right: calc(100% + 10px);
+  }
+
   .map-spot-card,
   .map-detail-card {
-    bottom: calc(70px + env(safe-area-inset-bottom));
+    bottom: calc(148px + env(safe-area-inset-bottom));
     width: calc(100% - 20px);
-    max-height: 240px;
+    max-height: 220px;
     padding: 12px 13px;
     gap: 8px;
     border-radius: 14px;

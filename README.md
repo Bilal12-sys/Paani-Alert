@@ -35,8 +35,11 @@ In Karachi, burst pipes and flooded streets often go unreported until traffic ha
 | **Bonus: Gemini reads photo & rates urgency** | **Gemini Vision AI triage** returns a `1–10` urgency score, severity level, reasoning, and recommended action — backed by prompt-injection delimiters and a safe fallback. |
 
 ### Beyond the Brief
-- 📊 **Animated Admin Command Center (`/dashboard`)** — 4 KPI sparkline cards with 3D pointer tilt & odometer count-up, expandable Report Queue table, animated `All | Critical | Pending` filter pills, tanker dispatch progress bars, and an interactive Resolution Progress donut chart powered by **GSAP + ScrollTrigger**.
-- 📱 **Mobile-First Experience** — Full-bleed map starting directly with Search + Profile Avatar, collapsible vertical `All Reports` filter dock, compact dismissible detail cards, and a floating **white frosted bottom navbar** with role-aware tabs (`Map · Dashboard · Report` for Admin, `Report · Live Map · Tanker` for Citizen).
+- 🧭 **Header-less Modern Shell & Slide-Out Aside Sidebar** — No bulky top navbar. Every page starts cleanly with **Hamburger | Compact Search | Profile Avatar**. On desktop, the slide-out aside sidebar (`AppSidebar`) animates smoothly via GSAP; clicking Search opens a **blurred white overlay** with suggested Karachi locations, matching reports, and live Photon geocoding.
+- 📱 **Polished Mobile Experience** — Full-bleed map with **Search | Profile** across the top, **Map Options** (`Locate · Layers · Reset`) docked vertically beneath Profile, **Quick Action** on bottom-left, **Report** pill on bottom-right, and a crisp white **floating BottomNav** with a curved circular cutout notch wrapping the raised center orb (`Dashboard` for Admin, `Map` for Citizen).
+- 💧 **Responsive Water-Circle Loading Screen** — Animated aqua ripple ring around the floating Flonix logo and brand wordmark while telemetry loads.
+- 📊 **Bento Admin Command Center (`/dashboard`)** — Starts immediately with 4 animated KPI sparkline cards, followed by a clean 2-column Bento grid: **Report Queue** (expandable rows, AI triage, status progression, reject confirm) + **Current Delivery Queue** (live progress bars & `Dispatch` / `Deliver`) on the left, and **Urgent Actions** (sliding `All | Critical | Pending` filter pills) + **Action Status Donut** (`New / In Progress / Fixed` + Monthly Digest email) on the right.
+- 📝 **Zero-Box Full-Canvas Forms & Smooth Modals** — Quick Report modal rises bottom-to-up with fade on open and drops smoothly down on close. Full **Report Issue** and **Tanker Queue** pages sit directly on clean, full-width grids with smooth natural scrolling.
 - ✉️ **Theme-Matched Nodemailer Emails** — Automated branded HTML/text emails for report filed, status updates (`In Progress` / `Fixed` / `Rejected`), tanker confirmations & dispatch alerts, instant admin alerts, and a **one-click Monthly Admin Summary Digest**.
 - 🔐 **Role-Based Auth & Hardened API** — JWT authentication, bcrypt hashing, sliding-window rate limiting, PII address masking, magic-byte upload checks, strict CORS allowlist, and zero-error TypeScript builds.
 
@@ -64,11 +67,13 @@ Pani Alert/
 │   └── src/
 │       ├── components/
 │       │   ├── dashboard/               # KpiSparkCard & ActionStatusDonut (GSAP)
-│       │   ├── BottomNav.tsx            # Role-aware mobile floating bottom navbar
+│       │   ├── AppSidebar.tsx           # GSAP slide-out aside navigation drawer
+│       │   ├── BottomNav.tsx            # Mobile floating navbar with curved center notch
 │       │   ├── KarachiMap.tsx           # Leaflet map, custom pins, layers, geolocation
-│       │   ├── MapFilterBar.tsx         # Expandable status filter dock
-│       │   ├── ReportModal.tsx          # Quick map report modal
-│       │   ├── SiteHeader.tsx           # Desktop header + animated Profile Popup
+│       │   ├── LoadingScreen.tsx        # Animated water-circle Flonix loading screen
+│       │   ├── MapSearchBox.tsx         # Photon search with blurred white overlay
+│       │   ├── ProfileMenuButton.tsx    # Reusable avatar + animated account menu
+│       │   ├── ReportModal.tsx          # Bottom-to-up animated two-column quick report modal
 │       │   └── TankerQueueTable.tsx     # Container-query responsive queue table
 │       ├── context/                     # AuthContext & AppDataContext
 │       ├── pages/                       # LiveMap, Dashboard, Report, Queue, Profile, Auth, About

@@ -1,46 +1,127 @@
-/* Shown only while the application is waiting on its initial data request. */
+/* Full-screen responsive water-circle loading screen — Flonix */
 .loader-overlay {
   position: fixed;
   inset: 0;
   z-index: 9999;
   display: grid;
   place-items: center;
-  background: rgba(244, 248, 248, .78);
-  backdrop-filter: blur(8px);
+  padding: 24px;
+  background: radial-gradient(circle at 50% 42%, #ffffff 0%, #eff7f8 58%, #e4f1f3 100%);
 }
 
-.loader-card {
+.loader-stage {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 11px;
-  padding: 14px 17px;
+  text-align: center;
+  gap: 12px;
+  animation: loader-fade-in 0.35s ease both;
+}
+
+.loader-water-ring {
+  position: relative;
+  inline-size: clamp(92px, 18vw, 112px);
+  block-size: clamp(92px, 18vw, 112px);
+  display: grid;
+  place-items: center;
+  margin-block-end: 4px;
+}
+
+.loader-ring-ripple {
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 2px solid rgba(31, 122, 140, 0.24);
+  animation: loader-ripple 1.8s ease-out infinite;
+}
+
+.loader-ring-spinner {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 3.5px solid rgba(31, 122, 140, 0.14);
+  border-top-color: #1f7a8c;
+  border-right-color: #3ca37c;
+  animation: loader-spin 0.95s cubic-bezier(0.55, 0.15, 0.45, 0.85) infinite;
+}
+
+.loader-ring-core {
+  inline-size: 76%;
+  block-size: 76%;
+  border-radius: 50%;
+  background: #ffffff;
   border: 1px solid var(--line);
-  border-radius: 13px;
-  background: var(--surface);
-  color: var(--ink-secondary);
-  box-shadow: var(--shadow-md);
-  font: 12px var(--font-body);
+  box-shadow: 0 10px 26px rgba(20, 47, 54, 0.08);
+  display: grid;
+  place-items: center;
 }
 
 .loader-logo-img {
-  inline-size: 28px;
-  block-size: 28px;
+  inline-size: 58%;
+  block-size: 58%;
   object-fit: contain;
+  animation: loader-float 2.2s ease-in-out infinite;
 }
 
-.loader-spinner {
-  inline-size: 15px;
-  block-size: 15px;
-  border: 2px solid var(--brand-border);
-  border-top-color: var(--brand);
-  border-radius: 50%;
-  animation: loader-spin .7s linear infinite;
+.loader-brand-name {
+  font-family: var(--font-display);
+  font-size: clamp(22px, 4vw, 28px);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+  line-height: 1;
+}
+
+.loader-subtitle {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--muted);
 }
 
 @keyframes loader-spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes loader-ripple {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(1.32);
+    opacity: 0;
+  }
+}
+
+@keyframes loader-float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes loader-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .loader-spinner { animation-duration: 1.6s; }
+  .loader-ring-spinner {
+    animation-duration: 2s;
+  }
+  .loader-ring-ripple,
+  .loader-logo-img {
+    animation: none;
+  }
 }

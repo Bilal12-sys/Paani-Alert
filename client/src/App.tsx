@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigate } from
 import { FiMenu } from 'react-icons/fi'
 import { Toaster, toast } from 'sonner'
 import AppSidebar from './components/AppSidebar'
+import BottomNav from './components/BottomNav'
 import LoadingScreen from './components/LoadingScreen'
 import MapSearchBox from './components/MapSearchBox'
 import ProfileMenuButton from './components/ProfileMenuButton'
@@ -141,6 +142,8 @@ function AppShell() {
           element={<Navigate to={isAdmin ? '/dashboard' : '/'} replace />}
         />
       </Routes>
+
+      <BottomNav />
 
       <Toaster position="bottom-center" richColors closeButton />
     </div>

@@ -357,7 +357,10 @@
     padding-inline: 10px;
   }
 
-  .floating-hamburger-btn,
+  .floating-hamburger-btn {
+    display: none;
+  }
+
   .floating-avatar-btn {
     width: 42px;
     height: 42px;

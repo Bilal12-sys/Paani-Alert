@@ -74,6 +74,55 @@
   }
 }
 
+@media (max-width: 760px) {
+  .pd-shell {
+    padding: 12px 12px calc(104px + env(safe-area-inset-bottom));
+    align-items: center;
+  }
+
+  .pd-container {
+    align-items: center;
+  }
+
+  .pd-kpi-grid {
+    width: 100%;
+    grid-template-columns: 1fr;
+  }
+
+  .pd-kpi-card {
+    align-items: center;
+    text-align: center;
+  }
+
+  .pd-kpi-head {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .pd-kpi-body {
+    width: 100%;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .pd-bento-grid,
+  .pd-bento-col,
+  .pd-panel {
+    width: 100%;
+  }
+
+  .pd-panel-head {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .pd-panel-title-wrap,
+  .pd-filter-group {
+    justify-content: center;
+  }
+}
+
 /* ── Top Utility Bar ─────────────────────────────────────────── */
 .pd-topbar {
   display: flex;
